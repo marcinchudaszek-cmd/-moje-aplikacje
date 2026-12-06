@@ -631,6 +631,13 @@ img { max-width: 100%; display: block; }
 .app-head .app-badge { position: static; padding: 2px 9px; font-size: 0.62rem; letter-spacing: 0.4px; }
 .app-card .app-desc { -webkit-line-clamp: 3; margin-bottom: 12px; }
 .app-card:hover .app-desc { -webkit-line-clamp: 3; }
+/* Rozwijanie opisu przyciskiem „Więcej” (tylko gdy tekst się nie mieści) */
+.app-card .app-desc.desc-open, .app-card:hover .app-desc.desc-open { -webkit-line-clamp: unset; display: block; }
+.desc-toggle { display: none; align-self: flex-start; margin: -6px 0 10px; padding: 2px 0; background: none; border: 0; color: var(--primary-light); font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.desc-toggle.desc-toggle-on { display: inline-flex; align-items: center; gap: 5px; }
+.desc-toggle:hover, .desc-toggle:focus-visible { text-decoration: underline; }
+.desc-toggle i { font-size: 0.7rem; transition: transform .2s; }
+.desc-toggle[aria-expanded="true"] i { transform: rotate(180deg); }
 /* Technologie jako jedna spokojna linia „Flutter · Dart · Google Play” */
 .app-card .app-tech { display: block; margin-bottom: 4px; font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
 .app-card .tech-tag { padding: 0; background: none; border: 0; border-radius: 0; font-size: inherit; color: inherit; }
@@ -3067,12 +3074,14 @@ function applySiteData() {
                         '</div>' +
                     '</div>' +
                     '<p class="app-desc" title="' + String(app.desc).replace(/"/g, '&quot;') + '">' + app.desc + '</p>' +
+                    '<button type="button" class="desc-toggle" aria-expanded="false" onclick="toggleDesc(this, event)"><span class="desc-toggle-label">' + tr.desc_more + '</span> <i class="fas fa-chevron-down"></i></button>' +
                     (techTags ? '<div class="app-tech">' + techTags + '</div>' : '') +
                     (linksHtml ? '<div class="card-links">' + linksHtml + '</div>' : '');
                 targetGrid.appendChild(card);
             });
             initFilters();
             setupShowMoreApps();
+            setupDescToggles();
             setupSimpleCollapse('gamesGrid', 6, 'btn_show_all_games');
         }
     }
@@ -3293,6 +3302,33 @@ function applyAppsCollapse() {
     btn.innerHTML = '<i class="fas fa-chevron-' + (appsExpanded ? 'up' : 'down') + '"></i> ' + label;
 }
 
+// Przycisk „Więcej/Mniej” pod opisem karty. Pokazujemy go tylko, gdy opis
+// jest ucięty. ResizeObserver, bo część kart jest ukryta przy renderowaniu
+// (zakładki, „Pokaż wszystkie”) i wtedy nie da się zmierzyć tekstu.
+var descObserver = window.ResizeObserver ? new ResizeObserver(function(entries) {
+    entries.forEach(function(e) { updateDescToggle(e.target); });
+}) : null;
+function updateDescToggle(desc) {
+    var btn = desc.nextElementSibling;
+    if (!btn || !btn.classList.contains('desc-toggle')) return;
+    if (desc.classList.contains('desc-open')) { btn.classList.add('desc-toggle-on'); return; }
+    var ucięty = desc.scrollHeight > desc.clientHeight + 2;
+    btn.classList.toggle('desc-toggle-on', ucięty);
+}
+function setupDescToggles() {
+    document.querySelectorAll('.app-card .app-desc').forEach(function(d) {
+        if (descObserver) descObserver.observe(d); else updateDescToggle(d);
+    });
+}
+function toggleDesc(btn, ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    var desc = btn.previousElementSibling;
+    var t = i18n[currentLang] || i18n.pl;
+    var otwarty = desc.classList.toggle('desc-open');
+    btn.setAttribute('aria-expanded', otwarty ? 'true' : 'false');
+    btn.querySelector('.desc-toggle-label').textContent = otwarty ? t.desc_less : t.desc_more;
+    updateDescToggle(desc);
+}
 function setupShowMoreApps() {
     var grid = document.getElementById('appsGrid');
     if (!grid) return;
@@ -3587,7 +3623,7 @@ var i18n = {
         badge_new: 'Nowa', badge_popular: 'Popularna', badge_beta: 'Beta',
         cat_web: 'Web App', cat_mobile: 'Mobile App', cat_desktop: 'Desktop App',
         cat_ai: 'AI / ML', cat_games: 'Gra', tech_game: 'Gra',
-        btn_testers: 'Grupa testerów', btn_join_test: 'Zostań testerem', btn_join_test_tip: 'Krok 1: dołącz do grupy testerów (to samo konto Google co w Sklepie Play), potem pobierz aplikację', btn_play_step2: 'Krok 2: pobierz z Google Play (po dołączeniu do grupy)', badge_test: 'Test zamknięty',
+        btn_testers: 'Grupa testerów', btn_join_test: 'Zostań testerem', btn_join_test_tip: 'Krok 1: dołącz do grupy testerów (to samo konto Google co w Sklepie Play), potem pobierz aplikację', btn_play_step2: 'Krok 2: pobierz z Google Play (po dołączeniu do grupy)', badge_test: 'Test zamknięty', desc_more: 'Więcej', desc_less: 'Mniej',
         contact_email: 'Email', contact_location: 'Lokalizacja',
         contact_location_value: 'Eichendorf (Niemcy), Jelenia Góra (Polska)',
         contact_hours: 'Dostępność', contact_hours_value: 'Pon-Pt, 9:00-18:00',
@@ -3679,7 +3715,7 @@ var i18n = {
         badge_new: 'New', badge_popular: 'Popular', badge_beta: 'Beta',
         cat_web: 'Web App', cat_mobile: 'Mobile App', cat_desktop: 'Desktop App',
         cat_ai: 'AI / ML', cat_games: 'Game', tech_game: 'Game',
-        btn_testers: 'Tester group', btn_join_test: 'Become a tester', btn_join_test_tip: 'Step 1: join the tester group (same Google account as in the Play Store), then download the app', btn_play_step2: 'Step 2: get it on Google Play (after joining the group)', badge_test: 'Closed test',
+        btn_testers: 'Tester group', btn_join_test: 'Become a tester', btn_join_test_tip: 'Step 1: join the tester group (same Google account as in the Play Store), then download the app', btn_play_step2: 'Step 2: get it on Google Play (after joining the group)', badge_test: 'Closed test', desc_more: 'More', desc_less: 'Less',
         contact_email: 'Email', contact_location: 'Location',
         contact_location_value: 'Eichendorf (Germany), Jelenia Góra (Poland)',
         contact_hours: 'Availability', contact_hours_value: 'Mon-Fri, 9:00-18:00',
@@ -3771,7 +3807,7 @@ var i18n = {
         badge_new: 'Neu', badge_popular: 'Beliebt', badge_beta: 'Beta',
         cat_web: 'Web-App', cat_mobile: 'Mobile App', cat_desktop: 'Desktop-App',
         cat_ai: 'KI / ML', cat_games: 'Spiel', tech_game: 'Spiel',
-        btn_testers: 'Testergruppe', btn_join_test: 'Tester werden', btn_join_test_tip: 'Schritt 1: der Testergruppe beitreten (dasselbe Google-Konto wie im Play Store), dann die App laden', btn_play_step2: 'Schritt 2: bei Google Play laden (nach dem Beitritt)', badge_test: 'Geschlossener Test',
+        btn_testers: 'Testergruppe', btn_join_test: 'Tester werden', btn_join_test_tip: 'Schritt 1: der Testergruppe beitreten (dasselbe Google-Konto wie im Play Store), dann die App laden', btn_play_step2: 'Schritt 2: bei Google Play laden (nach dem Beitritt)', badge_test: 'Geschlossener Test', desc_more: 'Mehr', desc_less: 'Weniger',
         contact_email: 'E-Mail', contact_location: 'Standort',
         contact_location_value: 'Eichendorf (Deutschland), Jelenia Góra (Polen)',
         contact_hours: 'Erreichbarkeit', contact_hours_value: 'Mo-Fr, 9:00-18:00 Uhr',
@@ -3868,6 +3904,10 @@ function switchLang(lang) {
         el.textContent = t.btn_play_step2;
         var a = el.closest('a'); if (a) a.title = t.btn_play_step2;
     });
+    document.querySelectorAll('.desc-toggle').forEach(function(b) {
+        var l = b.querySelector('.desc-toggle-label');
+        if (l) l.textContent = b.getAttribute('aria-expanded') === 'true' ? t.desc_less : t.desc_more;
+    });
     Object.keys(plakietki).forEach(function(klasa) {
         if (!plakietki[klasa]) return;
         document.querySelectorAll('.app-badge.' + klasa).forEach(function(el) { el.textContent = plakietki[klasa]; });
@@ -3957,6 +3997,7 @@ function switchLang(lang) {
         else if (lang === 'de' && app.desc_de) descEl.textContent = app.desc_de;
         else descEl.textContent = app.desc;
         descEl.title = descEl.textContent;
+        updateDescToggle(descEl);
     });
 }
 
