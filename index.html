@@ -1483,6 +1483,13 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 .memory-card.flipped, .memory-card.matched { background: var(--bg-card); border-color: var(--secondary); }
 .memory-card.matched { border-color: #10b981; opacity: 0.7; }
 .memory-score { text-align: center; margin-top: 12px; font-size: 0.9rem; color: var(--text-secondary); }
+/* Rekordy mini gier (localStorage) i podpowiedzi */
+.game-best { margin: -8px 0 14px; font-size: 0.8rem; font-weight: 600; color: var(--secondary); min-height: 1.2em; }
+.game-best.game-best-none { color: var(--text-muted); font-weight: 500; }
+.game-new-best { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 50px; background: var(--secondary); color: #1a1205; font-size: 0.75rem; font-weight: 700; }
+.game-hint { text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; }
+.reaction-box, .snake-canvas, .memory-card { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.snake-canvas { touch-action: none; }
 
 /* Snake Game */
 .snake-canvas { width: 100%; max-width: 300px; margin: 0 auto; display: block; border-radius: var(--radius-sm); border: 2px solid var(--border); background: #0f172a; }
@@ -2698,9 +2705,10 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
                         <div class="game-icon">⚡</div>
                         <h3 data-i18n="game_reaction">Test Refleksu</h3>
                         <p data-i18n="game_reaction_desc">Jak szybko reagujesz? Kliknij gdy zmieni się kolor!</p>
+                        <div class="game-best" id="best-reaction"></div>
                         <button class="game-btn" onclick="startReaction()" data-i18n="game_play">Graj!</button>
                         <div class="game-area" id="reactionArea">
-                            <div class="reaction-box" id="reactionBox" onclick="clickReaction()" data-i18n="game_click_play">Kliknij "Graj!" żeby zacząć</div>
+                            <div class="reaction-box" id="reactionBox" onpointerdown="clickReaction(event)" data-i18n="game_click_play">Kliknij "Graj!" żeby zacząć</div>
                         </div>
                     </div>
                     <!-- Memory Game -->
@@ -2708,6 +2716,7 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
                         <div class="game-icon">🧠</div>
                         <h3>Memory</h3>
                         <p data-i18n="game_memory_desc">Znajdź wszystkie pary! Trenuj pamięć.</p>
+                        <div class="game-best" id="best-memory"></div>
                         <button class="game-btn" onclick="startMemory()" data-i18n="game_play">Graj!</button>
                         <div class="game-area" id="memoryArea">
                             <div class="memory-grid" id="memoryGrid"></div>
@@ -2718,10 +2727,11 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
                     <div class="game-card">
                         <div class="game-icon">👆</div>
                         <h3>Speed Click</h3>
-                        <p>Ile razy klikniesz w 10 sekund?</p>
+                        <p data-i18n="game_click_desc">Ile razy klikniesz w 10 sekund?</p>
+                        <div class="game-best" id="best-click"></div>
                         <button class="game-btn" id="clickGameBtn" onclick="startClickGame()" data-i18n="game_play">Graj!</button>
                         <div class="game-area" id="clickArea">
-                            <div class="reaction-box result" id="clickBox" onclick="countClick()" style="font-size:2.5rem;font-weight:800;">0</div>
+                            <div class="reaction-box result" id="clickBox" onpointerdown="countClick(event)" style="font-size:2.5rem;font-weight:800;">0</div>
                             <div class="memory-score" id="clickScore"></div>
                         </div>
                     </div>
@@ -2730,10 +2740,12 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
                         <div class="game-icon">🐍</div>
                         <h3>Snake</h3>
                         <p data-i18n="game_snake_desc">Klasyczny wąż! Zbieraj jedzenie i rośnij.</p>
+                        <div class="game-best" id="best-snake"></div>
                         <button class="game-btn" id="snakeGameBtn" onclick="startSnake()" data-i18n="game_play">Graj!</button>
                         <div class="game-area" id="snakeArea">
                             <canvas class="snake-canvas" id="snakeCanvas" width="300" height="300"></canvas>
                             <div class="snake-score" id="snakeScore"><span data-i18n="game_score">Wynik</span>: 0</div>
+                            <div class="game-hint" data-i18n="game_swipe">Przesuwaj palcem po planszy albo używaj strzałek</div>
                             <div class="snake-controls">
                                 <div></div>
                                 <button class="snake-btn" onclick="snakeDir(0,-1)" aria-label="W górę" data-i18n-aria="aria_up"><i class="fas fa-chevron-up"></i></button>
@@ -2749,6 +2761,7 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
                         <div class="game-icon">🎨</div>
                         <h3 data-i18n="game_color">Zgadnij Kolor</h3>
                         <p data-i18n="game_color_desc">Który kod hex odpowiada kolorowi?</p>
+                        <div class="game-best" id="best-color"></div>
                         <button class="game-btn" id="colorGameBtn" onclick="startColorGame()" data-i18n="game_play">Graj!</button>
                         <div class="game-area" id="colorArea">
                             <div class="color-display" id="colorDisplay"></div>
@@ -2761,10 +2774,11 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
                         <div class="game-icon">⌨️</div>
                         <h3 data-i18n="game_typing">Szybkie Pisanie</h3>
                         <p data-i18n="game_typing_desc">Ile słów na minutę potrafisz napisać?</p>
+                        <div class="game-best" id="best-typing"></div>
                         <button class="game-btn" id="typingGameBtn" onclick="startTyping()" data-i18n="game_play">Graj!</button>
                         <div class="game-area" id="typingArea">
                             <div class="typing-target" id="typingTarget"></div>
-                            <input class="typing-input" id="typingInput" aria-label="Pole do przepisywania tekstu" data-i18n-aria="aria_typing" placeholder="Zacznij pisać..." data-i18n-ph="note_ph" oninput="checkTyping()">
+                            <input class="typing-input" id="typingInput" aria-label="Pole do przepisywania tekstu" data-i18n-aria="aria_typing" placeholder="Przepisz tekst..." data-i18n-ph="game_typing_ph" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="checkTyping()">
                             <div class="memory-score" id="typingScore"></div>
                         </div>
                     </div>
@@ -2773,6 +2787,7 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
                         <div class="game-icon">🔢</div>
                         <h3>Math Sprint</h3>
                         <p data-i18n="game_math_desc">Ile działań rozwiążesz w 30 sekund?</p>
+                        <div class="game-best" id="best-math"></div>
                         <button class="game-btn" id="mathGameBtn" onclick="startMath()" data-i18n="game_play">Graj!</button>
                         <div class="game-area" id="mathArea">
                             <div class="math-problem" id="mathProblem"></div>
@@ -3624,6 +3639,10 @@ var i18n = {
         game_typing_desc: 'Ile słów na minutę potrafisz napisać?',
         game_math_desc: 'Ile działań rozwiążesz w 30 sekund?',
         game_click_play: 'Kliknij "Graj!" żeby zacząć',
+        game_click_now: 'KLIKNIJ TERAZ!', game_tap_start: 'Dotknij, żeby zacząć', game_moves: 'Ruchy', game_pairs: 'Pary', game_memory_done: 'Brawo! Ukończone w {n} ruchach!',
+        game_click_desc: 'Ile razy klikniesz w 10 sekund?', game_click_go: 'Masz 10 sekund — klikaj!', game_clicks: 'kliknięć', game_over: 'Koniec!', game_streak: 'Seria', game_errors: 'Błędy',
+        game_best: 'Rekord', game_new_best: 'Nowy rekord!', game_no_best: 'Brak rekordu — zagraj!', game_typing_ph: 'Przepisz tekst...', game_moves_unit: 'ruchów', game_swipe: 'Przesuwaj palcem po planszy albo używaj strzałek',
+        game_r_top: 'Mistrzostwo! 🏆', game_r_great: 'Świetnie! 🔥', game_r_ok: 'Nieźle! 👍', game_r_try: 'Spróbuj jeszcze!',
         game_wait_green: 'Czekaj na zielony...', game_too_early: 'Za wcześnie! Kliknij "Graj!" ponownie.',
         filter_all: 'Wszystkie', filter_web: 'Web', filter_mobile: 'Mobile',
         fun_gallery: 'Galeria', album_label: 'Album', album_tracks: 'utworów', album_other: 'Pozostałe utwory', album_play: 'Odtwórz album', album_more: 'Pokaż cały album', album_less: 'Zwiń', fun_music: 'Muzyka', fun_miniapps: 'Mini Apki',
@@ -3716,6 +3735,10 @@ var i18n = {
         game_typing_desc: 'How many words per minute can you type?',
         game_math_desc: 'How many sums can you solve in 30 seconds?',
         game_click_play: 'Hit "Play!" to start',
+        game_click_now: 'CLICK NOW!', game_tap_start: 'Tap to start', game_moves: 'Moves', game_pairs: 'Pairs', game_memory_done: 'Well done! Finished in {n} moves!',
+        game_click_desc: 'How many times can you click in 10 seconds?', game_click_go: 'You have 10 seconds — click!', game_clicks: 'clicks', game_over: 'Game over!', game_streak: 'Streak', game_errors: 'Errors',
+        game_best: 'Best', game_new_best: 'New record!', game_no_best: 'No record yet — play!', game_typing_ph: 'Type the text...', game_moves_unit: 'moves', game_swipe: 'Swipe on the board or use the arrow keys',
+        game_r_top: 'Masterful! 🏆', game_r_great: 'Great! 🔥', game_r_ok: 'Not bad! 👍', game_r_try: 'Try again!',
         game_wait_green: 'Wait for green...', game_too_early: 'Too early! Hit "Play!" again.',
         filter_all: 'All', filter_web: 'Web', filter_mobile: 'Mobile',
         fun_gallery: 'Gallery', album_label: 'Album', album_tracks: 'tracks', album_other: 'Other tracks', album_play: 'Play album', album_more: 'Show full album', album_less: 'Collapse', fun_music: 'Music', fun_miniapps: 'Mini Apps',
@@ -3808,6 +3831,10 @@ var i18n = {
         game_typing_desc: 'Wie viele Wörter pro Minute schaffst du?',
         game_math_desc: 'Wie viele Aufgaben löst du in 30 Sekunden?',
         game_click_play: 'Auf "Spielen!" tippen, um zu starten',
+        game_click_now: 'JETZT KLICKEN!', game_tap_start: 'Tippen zum Starten', game_moves: 'Züge', game_pairs: 'Paare', game_memory_done: 'Bravo! Geschafft in {n} Zügen!',
+        game_click_desc: 'Wie oft klickst du in 10 Sekunden?', game_click_go: 'Du hast 10 Sekunden — klick!', game_clicks: 'Klicks', game_over: 'Vorbei!', game_streak: 'Serie', game_errors: 'Fehler',
+        game_best: 'Rekord', game_new_best: 'Neuer Rekord!', game_no_best: 'Noch kein Rekord — spiel!', game_typing_ph: 'Text abtippen...', game_moves_unit: 'Züge', game_swipe: 'Auf dem Feld wischen oder Pfeiltasten nutzen',
+        game_r_top: 'Meisterhaft! 🏆', game_r_great: 'Super! 🔥', game_r_ok: 'Nicht schlecht! 👍', game_r_try: 'Nochmal versuchen!',
         game_wait_green: 'Warte auf Grün...', game_too_early: 'Zu früh! Tippe nochmal auf "Spielen!".',
         filter_all: 'Alle', filter_web: 'Web', filter_mobile: 'Mobile',
         fun_gallery: 'Galerie', album_label: 'Album', album_tracks: 'Titel', album_other: 'Weitere Titel', album_play: 'Album abspielen', album_more: 'Ganzes Album zeigen', album_less: 'Einklappen', fun_music: 'Musik', fun_miniapps: 'Mini-Apps',
@@ -3906,6 +3933,9 @@ function switchLang(lang) {
     // zamiast przerysowywać wszystkie karty — przerysowanie zgubiłoby stan
     // zwijania sekcji i filtrów.
     var plakietki = { 'badge-new': t.badge_new, 'badge-popular': t.badge_popular, 'badge-beta': t.badge_beta, 'badge-test': t.badge_test };
+    var nc = document.getElementById('noteCount'), na = document.getElementById('noteArea');
+    if (nc && na && t.note_chars) nc.textContent = na.value.length + ' ' + t.note_chars;
+    if (typeof pokazRekordy === 'function') pokazRekordy();
     if (t.btn_join_test) document.querySelectorAll('.btn-label-join').forEach(function(el) {
         el.textContent = t.btn_join_test;
         var a = el.closest('a'); if (a && t.btn_join_test_tip) a.title = t.btn_join_test_tip;
@@ -4255,7 +4285,61 @@ document.addEventListener('keydown', function(e) {
     else if (e.key === 'Escape') closeGallery();
 });
 
-// Reaction Game
+// ===== MINI GRY =====
+// Rekordy zapisywane lokalnie w przeglądarce (bez serwera), jeden obiekt w localStorage.
+var REKORDY_KLUCZ = 'minigry.rekordy';
+// nizej: true = mniejszy wynik jest lepszy (czas reakcji, ruchy w Memory)
+var REKORDY_DEF = {
+    reaction: { nizej: true,  jedn: function() { return 'ms'; } },
+    memory:   { nizej: true,  jedn: function() { return T('game_moves_unit', 'ruchów'); } },
+    click:    { nizej: false, jedn: function() { return T('game_clicks', 'kliknięć'); } },
+    snake:    { nizej: false, jedn: function() { return ''; } },
+    color:    { nizej: false, jedn: function() { return ''; } },
+    typing:   { nizej: false, jedn: function() { return 'WPM'; } },
+    math:     { nizej: false, jedn: function() { return ''; } }
+};
+function wczytajRekordy() {
+    try { return JSON.parse(localStorage.getItem(REKORDY_KLUCZ)) || {}; } catch (e) { return {}; }
+}
+function pokazRekord(id, nowy) {
+    var el = document.getElementById('best-' + id);
+    if (!el) return;
+    var r = wczytajRekordy()[id];
+    if (r === undefined) {
+        el.className = 'game-best game-best-none';
+        el.textContent = T('game_no_best', 'Brak rekordu — zagraj!');
+        return;
+    }
+    var jedn = REKORDY_DEF[id].jedn();
+    el.className = 'game-best';
+    el.innerHTML = '🏆 ' + T('game_best', 'Rekord') + ': ' + r + (jedn ? ' ' + jedn : '') +
+        (nowy ? '<span class="game-new-best">' + T('game_new_best', 'Nowy rekord!') + '</span>' : '');
+}
+function pokazRekordy() { Object.keys(REKORDY_DEF).forEach(function(id) { pokazRekord(id); }); }
+// Zapisuje wynik, jeśli jest lepszy od rekordu. Zwraca true przy nowym rekordzie.
+function zapiszWynik(id, wynik) {
+    var rek = wczytajRekordy(), stary = rek[id], def = REKORDY_DEF[id];
+    if (!def.nizej && wynik <= 0) { pokazRekord(id); return false; } // zero to nie rekord
+    var lepszy = stary === undefined || (def.nizej ? wynik < stary : wynik > stary);
+    if (lepszy) {
+        rek[id] = wynik;
+        try { localStorage.setItem(REKORDY_KLUCZ, JSON.stringify(rek)); } catch (e) {}
+    }
+    pokazRekord(id, lepszy);
+    return lepszy;
+}
+// Ocena wyniku: progi od najlepszego, np. [80, 60, 40] dla „więcej = lepiej”
+function ocenaWyniku(wynik, progi, nizej) {
+    var klucze = ['game_r_top', 'game_r_great', 'game_r_ok'], zapas = ['Mistrzostwo! 🏆', 'Świetnie! 🔥', 'Nieźle! 👍'];
+    for (var i = 0; i < progi.length; i++) {
+        if (nizej ? wynik < progi[i] : wynik > progi[i]) return T(klucze[i], zapas[i]);
+    }
+    return T('game_r_try', 'Spróbuj jeszcze!');
+}
+document.addEventListener('DOMContentLoaded', pokazRekordy);
+if (document.readyState !== 'loading') pokazRekordy();
+
+// --- Test refleksu ---
 var reactionTimeout = null;
 var reactionStart = 0;
 var reactionState = 'idle';
@@ -4270,13 +4354,15 @@ function startReaction() {
     clearTimeout(reactionTimeout);
     reactionTimeout = setTimeout(function() {
         box.className = 'reaction-box ready';
-        box.textContent = 'KLIKNIJ TERAZ!';
+        box.textContent = T('game_click_now', 'KLIKNIJ TERAZ!');
         reactionState = 'ready';
-        reactionStart = Date.now();
+        reactionStart = performance.now();
     }, 1000 + Math.random() * 3000);
 }
 
-function clickReaction() {
+// pointerdown zamiast click: pomiar startuje w chwili dotknięcia, a nie po puszczeniu palca
+function clickReaction(ev) {
+    if (ev && ev.button > 0) return;
     var box = document.getElementById('reactionBox');
     if (reactionState === 'waiting') {
         clearTimeout(reactionTimeout);
@@ -4284,75 +4370,80 @@ function clickReaction() {
         box.textContent = T('game_too_early', 'Za wcześnie! Kliknij "Graj!" ponownie.');
         reactionState = 'idle';
     } else if (reactionState === 'ready') {
-        var time = Date.now() - reactionStart;
+        var time = Math.round(performance.now() - reactionStart);
         box.className = 'reaction-box result';
-        box.innerHTML = '<div style="font-size:2rem;font-weight:800;color:var(--secondary)">' + time + ' ms</div><div style="font-size:0.9rem;margin-top:8px">' + (time < 200 ? 'Błyskawica! ⚡' : time < 350 ? 'Świetnie! 🎯' : 'Nieźle! 👍') + '</div>';
+        box.innerHTML = '<div style="font-size:2rem;font-weight:800;color:var(--secondary)">' + time + ' ms</div><div style="font-size:0.9rem;margin-top:8px">' + ocenaWyniku(time, [200, 280, 350], true) + '</div>';
         reactionState = 'idle';
+        zapiszWynik('reaction', time);
     }
 }
 
-// Memory Game
+// --- Memory ---
 var memoryCards = [];
 var memoryFlipped = [];
 var memoryMatched = 0;
 var memoryMoves = 0;
 var memoryLock = false;
 
+function memoryStan() {
+    document.getElementById('memoryScore').textContent = T('game_moves', 'Ruchy') + ': ' + memoryMoves + ' | ' + T('game_pairs', 'Pary') + ': ' + memoryMatched + '/8';
+}
+
 function startMemory() {
     document.getElementById('memoryArea').classList.add('active');
     var emojis = ['🐶','🎵','🎯','🚀','💛','🎸','🌟','🎮'];
     var cards = emojis.concat(emojis);
-    cards.sort(function() { return Math.random() - 0.5; });
+    // tasowanie Fishera-Yatesa (sort z Math.random nie miesza równomiernie)
+    for (var i = cards.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = cards[i]; cards[i] = cards[j]; cards[j] = t; }
     memoryCards = cards;
     memoryFlipped = [];
     memoryMatched = 0;
     memoryMoves = 0;
     memoryLock = false;
-    var grid = document.getElementById('memoryGrid');
     var html = '';
     cards.forEach(function(c, i) {
         html += '<div class="memory-card" data-index="' + i + '" onclick="flipMemory(' + i + ')">?</div>';
     });
-    grid.innerHTML = html;
-    document.getElementById('memoryScore').textContent = 'Ruchy: 0 | Pary: 0/8';
+    document.getElementById('memoryGrid').innerHTML = html;
+    memoryStan();
 }
 
 function flipMemory(idx) {
     if (memoryLock) return;
-    var cards = document.querySelectorAll('.memory-card');
+    var cards = document.querySelectorAll('#memoryGrid .memory-card');
     var card = cards[idx];
-    if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+    if (!card || card.classList.contains('flipped') || card.classList.contains('matched')) return;
     card.classList.add('flipped');
     card.textContent = memoryCards[idx];
     memoryFlipped.push(idx);
-    if (memoryFlipped.length === 2) {
-        memoryMoves++;
-        memoryLock = true;
-        var a = memoryFlipped[0], b = memoryFlipped[1];
-        if (memoryCards[a] === memoryCards[b]) {
-            cards[a].classList.add('matched');
-            cards[b].classList.add('matched');
-            memoryMatched++;
-            memoryFlipped = [];
-            memoryLock = false;
-            if (memoryMatched === 8) {
-                document.getElementById('memoryScore').innerHTML = '🎉 Brawo! Ukończone w ' + memoryMoves + ' ruchach!';
-            }
-        } else {
-            setTimeout(function() {
-                cards[a].classList.remove('flipped');
-                cards[b].classList.remove('flipped');
-                cards[a].textContent = '?';
-                cards[b].textContent = '?';
-                memoryFlipped = [];
-                memoryLock = false;
-            }, 800);
+    if (memoryFlipped.length < 2) return;
+    memoryMoves++;
+    var a = memoryFlipped[0], b = memoryFlipped[1];
+    memoryFlipped = [];
+    if (memoryCards[a] === memoryCards[b]) {
+        cards[a].classList.add('matched');
+        cards[b].classList.add('matched');
+        memoryMatched++;
+        memoryStan();
+        if (memoryMatched === 8) {
+            // wcześniej licznik ruchów nadpisywał ten komunikat w tej samej chwili
+            document.getElementById('memoryScore').textContent = '🎉 ' + T('game_memory_done', 'Brawo! Ukończone w {n} ruchach!').replace('{n}', memoryMoves);
+            zapiszWynik('memory', memoryMoves);
         }
-        document.getElementById('memoryScore').textContent = 'Ruchy: ' + memoryMoves + ' | Pary: ' + memoryMatched + '/8';
+    } else {
+        memoryLock = true;
+        memoryStan();
+        setTimeout(function() {
+            cards[a].classList.remove('flipped');
+            cards[b].classList.remove('flipped');
+            cards[a].textContent = '?';
+            cards[b].textContent = '?';
+            memoryLock = false;
+        }, 800);
     }
 }
 
-// Speed Click Game
+// --- Speed Click ---
 var clickCount = 0;
 var clickTimer = null;
 var clickActive = false;
@@ -4364,63 +4455,70 @@ function startClickGame() {
     var box = document.getElementById('clickBox');
     box.textContent = '0';
     box.style.cursor = 'pointer';
-    document.getElementById('clickScore').textContent = 'Masz 10 sekund — klikaj!';
+    document.getElementById('clickScore').textContent = T('game_click_go', 'Masz 10 sekund — klikaj!');
     document.getElementById('clickGameBtn').disabled = true;
     clearTimeout(clickTimer);
     clickTimer = setTimeout(function() {
         clickActive = false;
         box.style.cursor = 'default';
-        document.getElementById('clickScore').innerHTML = '🏆 Wynik: <strong>' + clickCount + ' kliknięć</strong> ' + (clickCount > 80 ? '— Maszyna! 🤖' : clickCount > 60 ? '— Świetnie! ⚡' : clickCount > 40 ? '— Nieźle! 👍' : '— Spróbuj jeszcze!');
+        document.getElementById('clickScore').innerHTML = '🏆 ' + T('game_score', 'Wynik') + ': <strong>' + clickCount + ' ' + T('game_clicks', 'kliknięć') + '</strong> — ' + ocenaWyniku(clickCount, [80, 60, 40]);
         document.getElementById('clickGameBtn').disabled = false;
+        zapiszWynik('click', clickCount);
     }, 10000);
 }
 
-function countClick() {
+function countClick(ev) {
+    if (ev && ev.button > 0) return;
     if (!clickActive) return;
     clickCount++;
     document.getElementById('clickBox').textContent = clickCount;
 }
 
-// === SNAKE GAME ===
+// --- Snake ---
 var snakeInterval = null;
 var snake = [];
 var snakeFood = {};
 var snakeDx = 1, snakeDy = 0;
 var snakeNextDx = 1, snakeNextDy = 0;
 var snakeScoreVal = 0;
-var snakeSize = 15;
+var SNAKE_POLA = 20;
 
 function startSnake() {
     document.getElementById('snakeArea').classList.add('active');
-    var canvas = document.getElementById('snakeCanvas');
     snake = [{x:5,y:5},{x:4,y:5},{x:3,y:5}];
     snakeDx = 1; snakeDy = 0; snakeNextDx = 1; snakeNextDy = 0;
     snakeScoreVal = 0;
     document.getElementById('snakeScore').textContent = T('game_score', 'Wynik') + ': 0';
     placeFood();
+    drawSnake();
     clearInterval(snakeInterval);
     snakeInterval = setInterval(updateSnake, 120);
 }
 
 function placeFood() {
-    var cols = 20, rows = 20;
-    snakeFood = { x: Math.floor(Math.random()*cols), y: Math.floor(Math.random()*rows) };
+    // jedzenie nigdy na ciele węża
+    var wolne = [];
+    for (var x = 0; x < SNAKE_POLA; x++) for (var y = 0; y < SNAKE_POLA; y++) {
+        if (!snake.some(function(s) { return s.x === x && s.y === y; })) wolne.push({ x: x, y: y });
+    }
+    snakeFood = wolne[Math.floor(Math.random() * wolne.length)] || { x: 0, y: 0 };
 }
 
 function snakeDir(dx, dy) {
-    if (dx === -snakeDx && dy === 0) return;
-    if (dy === -snakeDy && dx === 0) return;
+    if (dx === -snakeDx && dy === -snakeDy) return; // zawracanie w miejscu
     snakeNextDx = dx; snakeNextDy = dy;
 }
 
 function updateSnake() {
     snakeDx = snakeNextDx; snakeDy = snakeNextDy;
     var head = { x: snake[0].x + snakeDx, y: snake[0].y + snakeDy };
-    var cols = 20, rows = 20;
-    if (head.x < 0 || head.x >= cols || head.y < 0 || head.y >= rows) { endSnake(); return; }
-    for (var i = 0; i < snake.length; i++) { if (snake[i].x === head.x && snake[i].y === head.y) { endSnake(); return; } }
+    if (head.x < 0 || head.x >= SNAKE_POLA || head.y < 0 || head.y >= SNAKE_POLA) { endSnake(); return; }
+    var zje = head.x === snakeFood.x && head.y === snakeFood.y;
+    // ogon zwalnia pole w tym samym ruchu, więc wjazd na ogon nie kończy gry
+    var cialo = zje ? snake : snake.slice(0, -1);
+    for (var i = 0; i < cialo.length; i++) { if (cialo[i].x === head.x && cialo[i].y === head.y) { endSnake(); return; } }
     snake.unshift(head);
-    if (head.x === snakeFood.x && head.y === snakeFood.y) {
+    if (zje) {
         snakeScoreVal++;
         document.getElementById('snakeScore').textContent = T('game_score', 'Wynik') + ': ' + snakeScoreVal;
         placeFood();
@@ -4431,7 +4529,7 @@ function updateSnake() {
 function drawSnake() {
     var canvas = document.getElementById('snakeCanvas');
     var ctx = canvas.getContext('2d');
-    var cell = canvas.width / 20;
+    var cell = canvas.width / SNAKE_POLA;
     ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#f59e0b';
     ctx.beginPath(); ctx.arc(snakeFood.x * cell + cell/2, snakeFood.y * cell + cell/2, cell/2 - 1, 0, Math.PI*2); ctx.fill();
@@ -4443,17 +4541,43 @@ function drawSnake() {
 
 function endSnake() {
     clearInterval(snakeInterval);
-    document.getElementById('snakeScore').innerHTML = '💀 Koniec! Wynik: <strong>' + snakeScoreVal + '</strong>' + (snakeScoreVal > 15 ? ' — Mistrz! 🏆' : snakeScoreVal > 8 ? ' — Świetnie! 🐍' : ' — Spróbuj jeszcze!');
+    snakeInterval = null;
+    document.getElementById('snakeScore').innerHTML = '💀 ' + T('game_over', 'Koniec!') + ' ' + T('game_score', 'Wynik') + ': <strong>' + snakeScoreVal + '</strong> — ' + ocenaWyniku(snakeScoreVal, [15, 8, 4]);
+    zapiszWynik('snake', snakeScoreVal);
 }
 
+// Strzałki i WASD sterują wężem tylko w trakcie gry — wtedy nie przewijają strony.
+// Poza grą strzałki działają normalnie (wcześniej przechwytywał je wąż).
 document.addEventListener('keydown', function(e) {
-    if (e.key === 'ArrowUp') snakeDir(0,-1);
-    else if (e.key === 'ArrowDown') snakeDir(0,1);
-    else if (e.key === 'ArrowLeft') snakeDir(-1,0);
-    else if (e.key === 'ArrowRight') snakeDir(1,0);
+    if (!snakeInterval) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    var k = e.key, kier = null;
+    if (k === 'ArrowUp' || k === 'w' || k === 'W') kier = [0, -1];
+    else if (k === 'ArrowDown' || k === 's' || k === 'S') kier = [0, 1];
+    else if (k === 'ArrowLeft' || k === 'a' || k === 'A') kier = [-1, 0];
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') kier = [1, 0];
+    if (!kier) return;
+    e.preventDefault();
+    snakeDir(kier[0], kier[1]);
 });
 
-// === COLOR GUESS GAME ===
+// Przesunięcie palcem po planszy (telefon)
+(function() {
+    var plansza = document.getElementById('snakeCanvas');
+    if (!plansza) return;
+    var sx = 0, sy = 0;
+    plansza.addEventListener('touchstart', function(e) { var p = e.touches[0]; sx = p.clientX; sy = p.clientY; }, { passive: true });
+    plansza.addEventListener('touchmove', function(e) { if (snakeInterval) e.preventDefault(); }, { passive: false });
+    plansza.addEventListener('touchend', function(e) {
+        var p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+        if (Math.abs(dx) > Math.abs(dy)) snakeDir(dx > 0 ? 1 : -1, 0);
+        else snakeDir(0, dy > 0 ? 1 : -1);
+    });
+})();
+
+// --- Zgadnij kolor ---
 var colorStreak = 0;
 var colorLock = false;
 
@@ -4477,51 +4601,76 @@ function nextColor() {
         html += '<button class="color-opt-btn" onclick="guessColor(this,\'' + c + '\',\'' + correct + '\')">' + c.toUpperCase() + '</button>';
     });
     document.getElementById('colorOptions').innerHTML = html;
-    document.getElementById('colorScore').textContent = 'Seria: ' + colorStreak;
+    document.getElementById('colorScore').textContent = T('game_streak', 'Seria') + ': ' + colorStreak;
 }
 
 function guessColor(btn, guess, correct) {
     if (colorLock) return;
     colorLock = true;
-    var btns = document.querySelectorAll('.color-opt-btn');
-    btns.forEach(function(b) {
+    document.querySelectorAll('.color-opt-btn').forEach(function(b) {
         if (b.textContent.toLowerCase() === correct) b.classList.add('correct');
     });
     if (guess === correct) {
         colorStreak++;
         btn.classList.add('correct');
-        document.getElementById('colorScore').textContent = 'Seria: ' + colorStreak + ' ✅';
+        document.getElementById('colorScore').textContent = T('game_streak', 'Seria') + ': ' + colorStreak + ' ✅';
         setTimeout(nextColor, 800);
     } else {
         btn.classList.add('wrong');
-        document.getElementById('colorScore').innerHTML = '❌ Koniec! Seria: <strong>' + colorStreak + '</strong>' + (colorStreak > 8 ? ' — Pro! 🎨' : colorStreak > 4 ? ' — Nieźle!' : '');
+        document.getElementById('colorScore').innerHTML = '❌ ' + T('game_over', 'Koniec!') + ' ' + T('game_streak', 'Seria') + ': <strong>' + colorStreak + '</strong> — ' + ocenaWyniku(colorStreak, [8, 4, 2]);
+        zapiszWynik('color', colorStreak);
         setTimeout(function() { colorStreak = 0; nextColor(); }, 2000);
     }
 }
 
-// === TYPING SPEED GAME ===
-var typingTexts = [
-    'Flutter to framework do tworzenia aplikacji mobilnych',
-    'Programowanie to sztuka rozwiazywania problemow',
-    'Beagle Apps Studio tworzy praktyczne aplikacje',
-    'Dart jest jezykiem programowania od Google',
-    'Aplikacje webowe dzialaja w przegladarce',
-    'React to popularna biblioteka JavaScript',
-    'Firebase oferuje baze danych w chmurze',
-    'PWA to progresywne aplikacje webowe'
-];
+// --- Szybkie pisanie ---
+// Teksty bez znaków diakrytycznych, żeby dało się grać na każdej klawiaturze
+var typingTexts = {
+    pl: [
+        'Flutter to framework do tworzenia aplikacji mobilnych',
+        'Programowanie to sztuka rozwiazywania problemow',
+        'Beagle Apps Studio tworzy praktyczne aplikacje',
+        'Dart jest jezykiem programowania od Google',
+        'Aplikacje webowe dzialaja w przegladarce',
+        'React to popularna biblioteka JavaScript',
+        'Ezra to beagle ktora uwielbia dlugie spacery',
+        'PWA to progresywne aplikacje webowe'
+    ],
+    en: [
+        'Flutter is a framework for building mobile apps',
+        'Programming is the art of solving problems',
+        'Beagle Apps Studio builds practical apps',
+        'Dart is a programming language made by Google',
+        'Web apps run right inside your browser',
+        'React is a popular JavaScript library',
+        'Ezra is a beagle who loves long walks',
+        'A good app does one thing really well'
+    ],
+    de: [
+        'Flutter ist ein Framework fuer mobile Apps',
+        'Programmieren ist die Kunst Probleme zu loesen',
+        'Beagle Apps Studio baut praktische Apps',
+        'Dart ist eine Programmiersprache von Google',
+        'Web Apps laufen direkt im Browser',
+        'React ist eine beliebte JavaScript Bibliothek',
+        'Ezra ist ein Beagle und liebt lange Spaziergaenge',
+        'Eine gute App macht eine Sache richtig gut'
+    ]
+};
 var typingStart = 0;
 var typingTarget = '';
 var typingActive = false;
 
 function startTyping() {
     document.getElementById('typingArea').classList.add('active');
-    typingTarget = typingTexts[Math.floor(Math.random() * typingTexts.length)];
+    var lista = typingTexts[currentLang] || typingTexts.pl;
+    typingTarget = lista[Math.floor(Math.random() * lista.length)];
     document.getElementById('typingTarget').textContent = typingTarget;
-    document.getElementById('typingInput').value = '';
-    document.getElementById('typingInput').disabled = false;
-    document.getElementById('typingInput').focus();
-    document.getElementById('typingScore').textContent = T('note_ph', 'Zacznij pisać...');
+    var pole = document.getElementById('typingInput');
+    pole.value = '';
+    pole.disabled = false;
+    pole.focus();
+    document.getElementById('typingScore').textContent = T('game_typing_ph', 'Przepisz tekst...');
     typingStart = 0;
     typingActive = true;
 }
@@ -4545,22 +4694,28 @@ function checkTyping() {
     if (input.length >= typingTarget.length) {
         typingActive = false;
         document.getElementById('typingInput').disabled = true;
-        var elapsed = (Date.now() - typingStart) / 1000;
+        var elapsed = Math.max((Date.now() - typingStart) / 1000, 0.5);
         var words = typingTarget.split(' ').length;
         var wpm = Math.round((words / elapsed) * 60);
         var errors = 0;
         for (var j = 0; j < typingTarget.length; j++) { if (input[j] !== typingTarget[j]) errors++; }
-        var rating = wpm > 60 ? 'Błyskawica! ⚡' : wpm > 40 ? 'Świetnie! 🚀' : wpm > 25 ? 'Nieźle! 👍' : 'Ćwicz dalej!';
-        document.getElementById('typingScore').innerHTML = '⌨️ <strong>' + wpm + ' WPM</strong> | Błędy: ' + errors + ' | ' + elapsed.toFixed(1) + 's — ' + rating;
+        document.getElementById('typingScore').innerHTML = '⌨️ <strong>' + wpm + ' WPM</strong> | ' + T('game_errors', 'Błędy') + ': ' + errors + ' | ' + elapsed.toFixed(1) + 's — ' + ocenaWyniku(wpm, [60, 40, 25]);
+        // rekord tylko za bezbłędne przepisanie, inaczej wystarczyłoby walić w klawisze
+        if (errors === 0) zapiszWynik('typing', wpm);
     }
 }
 
-// === MATH SPRINT GAME ===
+// --- Math Sprint ---
 var mathScore = 0;
 var mathTimer = null;
 var mathTimeLeft = 30;
 var mathActive = false;
 var mathCorrectAnswer = 0;
+var mathLock = false;
+
+function mathStan() {
+    document.getElementById('mathScore').textContent = T('game_score', 'Wynik') + ': ' + mathScore + ' | ' + T('game_time', 'Czas') + ': ' + mathTimeLeft + 's';
+}
 
 function startMath() {
     document.getElementById('mathArea').classList.add('active');
@@ -4568,25 +4723,27 @@ function startMath() {
     mathTimeLeft = 30;
     mathActive = true;
     document.getElementById('mathGameBtn').disabled = true;
+    mathStan();
     nextMathProblem();
     clearInterval(mathTimer);
     mathTimer = setInterval(function() {
         mathTimeLeft--;
-        document.getElementById('mathScore').textContent = T('game_score', 'Wynik') + ': ' + mathScore + ' | ' + T('game_time', 'Czas') + ': ' + mathTimeLeft + 's';
+        mathStan();
         if (mathTimeLeft <= 0) {
             clearInterval(mathTimer);
             mathActive = false;
             document.getElementById('mathGameBtn').disabled = false;
             document.getElementById('mathOptions').innerHTML = '';
-            document.getElementById('mathProblem').textContent = '⏱️ Koniec!';
-            var rating = mathScore > 25 ? 'Geniusz! 🧠' : mathScore > 15 ? 'Świetnie! 🔥' : mathScore > 8 ? 'Nieźle! 👍' : 'Ćwicz dalej!';
-            document.getElementById('mathScore').innerHTML = '🏆 Wynik: <strong>' + mathScore + '</strong> — ' + rating;
+            document.getElementById('mathProblem').textContent = '⏱️ ' + T('game_over', 'Koniec!');
+            document.getElementById('mathScore').innerHTML = '🏆 ' + T('game_score', 'Wynik') + ': <strong>' + mathScore + '</strong> — ' + ocenaWyniku(mathScore, [25, 15, 8]);
+            zapiszWynik('math', mathScore);
         }
     }, 1000);
 }
 
 function nextMathProblem() {
     if (!mathActive) return;
+    mathLock = false;
     var ops = ['+', '-', '×'];
     var op = ops[Math.floor(Math.random() * ops.length)];
     var a, b, answer;
@@ -4609,11 +4766,13 @@ function nextMathProblem() {
 }
 
 function guessMath(btn, val) {
-    if (!mathActive) return;
+    // blokada: wcześniej kilka szybkich kliknięć w to samo zadanie liczyło się kilka razy
+    if (!mathActive || mathLock) return;
+    mathLock = true;
     if (val === mathCorrectAnswer) {
         mathScore++;
         btn.classList.add('correct');
-        document.getElementById('mathScore').textContent = T('game_score', 'Wynik') + ': ' + mathScore + ' | ' + T('game_time', 'Czas') + ': ' + mathTimeLeft + 's';
+        mathStan();
         setTimeout(nextMathProblem, 300);
     } else {
         btn.classList.add('wrong');
@@ -4621,6 +4780,7 @@ function guessMath(btn, val) {
         setTimeout(nextMathProblem, 600);
     }
 }
+
 
 // ===== MINI APPS =====
 var MINI_APP_NAMES = { meme:'😂 Meme Creator', calc:'🔢 Kalkulator', pass:'🔑 Hasła', bmi:'⚖️ BMI', conv:'🔄 Konwerter', timer:'⏱️ Stoper', note:'📝 Notatka', color:'🎨 Kolory', qr:'📱 QR Kod' };
