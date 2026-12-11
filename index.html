@@ -3148,9 +3148,19 @@ function applySiteData() {
                 // okładka-klatka z video/okladki/ + preload="none": plik pobiera się dopiero po
                 // kliknięciu (wcześniej strona przy wejściu ściągała ok. 17 MB filmów)
                 var vPoster = vid.poster || ('video/okladki/' + String(vid.path).split('/').pop().replace(/\.[^.]+$/, '') + '.webp');
-                vHtml += '<div class="video-item"><video controls playsinline preload="none" poster="' + vPoster + '"><source src="' + vSrc + '" type="video/mp4"></video><div class="video-title">' + (vid.title || 'Film') + '</div></div>';
+                vHtml += '<div class="video-item"><video controls playsinline preload="none" data-poster="' + vPoster + '"><source src="' + vSrc + '" type="video/mp4"></video><div class="video-title">' + (vid.title || 'Film') + '</div></div>';
             });
             videoGrid.innerHTML = vHtml;
+            // Okładki dopiero, gdy kafelek zbliża się do ekranu — wcześniej przy
+            // wejściu na stronę pobierało się 52 okładek (ok. 3,6 MB)
+            var wstawOkladke = function(v) { if (v.dataset.poster) { v.poster = v.dataset.poster; v.removeAttribute('data-poster'); } };
+            var filmy = videoGrid.querySelectorAll('video[data-poster]');
+            if ('IntersectionObserver' in window) {
+                var okladkiObs = new IntersectionObserver(function(wpisy) {
+                    wpisy.forEach(function(w) { if (w.isIntersecting) { wstawOkladke(w.target); okladkiObs.unobserve(w.target); } });
+                }, { rootMargin: '600px 0px' });
+                filmy.forEach(function(v) { okladkiObs.observe(v); });
+            } else filmy.forEach(wstawOkladke);
             setupSimpleCollapse('videoGrid', 6, 'btn_show_all_videos');
         }
     }
