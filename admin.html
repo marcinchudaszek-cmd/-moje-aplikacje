@@ -1714,10 +1714,11 @@ function resetData() {
 // ===== GITHUB PUBLISHING =====
 
 // Helper: upload file to GitHub repo
-function uploadFileToGitHub(filePath, base64Content, commitMsg, callback) {
+// repo: opcjonalnie inne repo (muzyka idzie do beagleapps-media, nie do repo strony)
+function uploadFileToGitHub(filePath, base64Content, commitMsg, callback, repo) {
     var s = getGitHubSettings();
     if (!s.token) { showToast('Skonfiguruj GitHub!', 'error'); return; }
-    var apiUrl = 'https://api.github.com/repos/' + s.user + '/' + s.repo + '/contents/' + filePath;
+    var apiUrl = 'https://api.github.com/repos/' + s.user + '/' + (repo || s.repo) + '/contents/' + filePath;
     var headers = { 'Authorization': 'token ' + s.token, 'Content-Type': 'application/json' };
 
     // Check if file exists (to get SHA for update)
@@ -1812,7 +1813,10 @@ function uploadMusicTrack() {
 
     var file = fileInput.files[0];
     var fileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    // Od 11.12.2026 filmy i muzyka są w osobnym repo beagleapps-media (własne GitHub Pages),
+    // żeby wdrożenie strony nie kopiowało setek MB przy każdej zmianie.
     var filePath = 'music/' + fileName;
+    var mediaUrl = 'https://marcinchudaszek-cmd.github.io/beagleapps-media/' + filePath;
 
     statusEl.innerHTML = '<div style="padding:12px;background:#1a1a3e;border-radius:8px;color:#f5a623;"><i class="fas fa-spinner fa-spin"></i> Wgrywam ' + fileName + '... (może potrwać chwilę)</div>';
 
@@ -1825,14 +1829,14 @@ function uploadMusicTrack() {
             } else {
                 var data = getData();
                 if (!data.musicPlaylist) data.musicPlaylist = [];
-                data.musicPlaylist.push({ name: title, file: fileName, path: filePath });
+                data.musicPlaylist.push({ name: title, file: fileName, path: mediaUrl });
                 saveData(data);
                 statusEl.innerHTML = '<div style="padding:12px;background:#1a1a3e;border-radius:8px;color:#10b981;"><i class="fas fa-check-circle"></i> Wgrano! Kliknij "Publikuj zmiany" żeby utwór pojawił się na stronie.</div>';
                 fileInput.value = '';
                 document.getElementById('musicTrackTitle').value = '';
                 loadMusicList();
             }
-        });
+        }, 'beagleapps-media');
     };
     reader.readAsDataURL(file);
 }

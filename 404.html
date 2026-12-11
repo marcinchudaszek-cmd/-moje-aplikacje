@@ -10,6 +10,9 @@
   (function () {
     var m = location.pathname.match(/\/apk\/([A-Za-z0-9._-]+\.apk)$/);
     if (m) location.replace('https://github.com/marcinchudaszek-cmd/-moje-aplikacje/releases/download/apk/' + m[1]);
+    // Filmy i muzyka przeniesione 11.12.2026 do repo beagleapps-media (osobne GitHub Pages).
+    var med = location.pathname.match(/^\/((?:video|music|Wideo)\/[^\/]+\.(?:mp4|mp3))$/);
+    if (med) location.replace('https://marcinchudaszek-cmd.github.io/beagleapps-media/' + med[1]);
   })();
 </script>
 <style>
