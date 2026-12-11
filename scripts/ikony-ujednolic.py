@@ -34,6 +34,7 @@ PODKLAD = {'musicstudio-pro-icon.png': (8, 8, 15)}
 # sam rysunek bez tla -> nowy kafel: (gradient od, do, wielkosc rysunku, usun biale tlo)
 KAFEL = {
     'discarchiver-icon.png': ('#0f172a', '#1e3a8a', 0.80, False),
+    'odzyskiwanie-danych-icon.png': ('#0f172a', '#14532d', 0.80, False),
     'voice-cloner-icon.png': ('#0b3d47', '#11998e', 0.74, False),
     'volleystats-icon.png': ('#1e3a8a', '#2563eb', 0.72, False),
 }
