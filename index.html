@@ -1403,7 +1403,9 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 .mini-app.active { display: block; }
 
 /* Meme Creator */
-.meme-creator { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+/* clip zamiast hidden: hidden wyłącza position:sticky podglądu */
+.meme-creator { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; overflow: clip; }
+.meme-actions [hidden] { display: none; } /* display:flex przycisków wygrywał z atrybutem hidden */
 .meme-toolbar { padding: 16px 20px; background: var(--bg-surface); border-bottom: 1px solid var(--border); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .meme-tool-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .meme-upload-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; background: var(--gradient-1); color: white; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: var(--transition); }
@@ -1414,8 +1416,8 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 .meme-inputs { padding: 20px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px; }
 .meme-input-group { display: flex; flex-direction: column; gap: 6px; }
 .meme-input-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-.meme-input-group input[type="text"] { padding: 10px 14px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; font-family: inherit; outline: none; transition: var(--transition); }
-.meme-input-group input[type="text"]:focus { border-color: var(--secondary); }
+.meme-input-group textarea { resize: vertical; min-height: 44px; line-height: 1.35; padding: 10px 14px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; font-family: inherit; outline: none; transition: var(--transition); }
+.meme-input-group textarea:focus { border-color: var(--secondary); }
 .meme-input-group input[type="range"] { width: 100%; accent-color: var(--secondary); }
 .meme-color-btn { width: 28px; height: 28px; border: 2px solid var(--border); border-radius: 50%; cursor: pointer; transition: var(--transition); }
 .meme-color-btn:hover { transform: scale(1.2); }
@@ -1423,9 +1425,11 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 .meme-download-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; background: var(--gradient-2); color: white; border: none; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: var(--transition); margin-top: 4px; }
 .meme-download-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245,166,35,0.4); }
 .meme-preview-wrap { position: relative; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(rgba(148,163,184,0.1) 0% 25%, transparent 0% 50%) 0 0 / 20px 20px; min-height: 300px; }
+@media (min-width: 769px) { .meme-preview-wrap { align-items: flex-start; padding: 20px; } #memeCanvas { position: sticky; top: 90px; } .meme-placeholder { top: 110px; } }
 .meme-placeholder { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--text-muted); font-size: 0.9rem; }
 .meme-placeholder i { font-size: 3rem; color: var(--border); }
-#memeCanvas { max-width: 100%; max-height: 520px; width: auto; height: auto; display: none; border-radius: 4px; touch-action: none; cursor: grab; }
+#memeCanvas { max-width: 100%; max-height: 520px; width: auto; height: auto; display: none; border-radius: 4px; }
+#memeCanvas.nad-napisem { cursor: grab; }
 #memeCanvas.ciagnie { cursor: grabbing; }
 .meme-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
 .meme-toolbar .meme-upload-btn { align-self: flex-start; }
@@ -1462,7 +1466,7 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 
 @media (max-width: 768px) {
     .meme-workspace { grid-template-columns: 1fr; }
-    .meme-inputs { border-right: none; border-bottom: 1px solid var(--border); } .meme-preview-wrap { order: -1; min-height: 220px; padding: 10px; } #memeCanvas { max-height: 60vh; }
+    .meme-inputs { border-right: none; border-bottom: 1px solid var(--border); } .meme-preview-wrap { order: -1; min-height: 160px; padding: 8px; position: sticky; top: 56px; z-index: 5; background-color: #10235a; border-bottom: 1px solid var(--border); } #memeCanvas { max-height: 36vh; max-height: 36svh; }
 }
 
 .lang-btn { background: rgba(45,90,160,0.15); border: 1px solid var(--border); color: var(--text-secondary); font-size: 0.78rem; font-weight: 700; cursor: pointer; padding: 5px 10px; border-radius: 6px; opacity: 0.7; transition: var(--transition); letter-spacing: 0.5px; font-family: inherit; }
@@ -1897,7 +1901,7 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 
     .meme-upload-btn { min-height: 44px; padding: 10px 18px; }
     .meme-sample-btn { min-height: 44px; padding: 10px 16px; }
-    .meme-input-group input[type="text"] { min-height: 44px; }
+    .meme-input-group textarea { min-height: 44px; font-size: 16px; } /* 16 px: iPhone nie powiększa strony przy pisaniu */
     .meme-input-group input[type="range"] { height: 44px; }
     .meme-color-btn { width: 44px; height: 44px; }
     .meme-download-btn { min-height: 48px; }
@@ -2462,11 +2466,11 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
                                 </div>
                                 <div class="meme-input-group">
                                     <label for="memeTop" data-i18n="meme_top">Tekst górny</label>
-                                    <input type="text" id="memeTop" placeholder="TEN GÓRNY TEKST..." data-i18n-ph="meme_top_ph" oninput="renderMeme()" maxlength="160">
+                                    <textarea id="memeTop" rows="2" placeholder="TEN GÓRNY TEKST..." data-i18n-ph="meme_top_ph" oninput="renderMeme()" maxlength="160"></textarea>
                                 </div>
                                 <div class="meme-input-group">
                                     <label for="memeBottom" data-i18n="meme_bottom">Tekst dolny</label>
-                                    <input type="text" id="memeBottom" placeholder="TEN DOLNY TEKST..." data-i18n-ph="meme_bottom_ph" oninput="renderMeme()" maxlength="120">
+                                    <textarea id="memeBottom" rows="2" placeholder="TEN DOLNY TEKST..." data-i18n-ph="meme_bottom_ph" oninput="renderMeme()" maxlength="160"></textarea>
                                 </div>
                                 <button type="button" class="meme-random-btn" onclick="losujTekstMema()"><i class="fas fa-dice"></i> <span data-i18n="meme_random">Losuj tekst</span></button>
                                 <p class="meme-drag-tip"><i class="fas fa-hand-pointer"></i> <span data-i18n="meme_drag">Napisy możesz przesuwać palcem lub myszką.</span></p>
@@ -3634,7 +3638,7 @@ var i18n = {
         tile_calc: 'Kalkulator', tile_conv: 'Konwerter', tile_timer: 'Stoper', tile_note: 'Notatka',
         tile_color: 'Kolory', tile_qr: 'QR Kod', tile_back: 'Mini Apki',
         meme_style: 'Układ', meme_style_classic: 'Klasyczny', meme_style_bar: 'Podpis na pasku', meme_top_ph: 'TEN GÓRNY TEKST...', meme_bottom_ph: 'TEN DOLNY TEKST...', meme_bar_ph: 'Kiedy ktoś mówi, że beagle się nie słucha...',
-        meme_random: 'Losuj tekst', meme_copy: 'Kopiuj obraz', meme_copied: 'Skopiowano!', meme_need_img: 'Najpierw wybierz zdjęcie lub szablon!', meme_own_color: 'Własny kolor',
+        meme_random: 'Losuj tekst', meme_copy: 'Kopiuj obraz', meme_copied: 'Skopiowano!', meme_need_img: 'Najpierw wybierz zdjęcie lub szablon!', meme_bad_img: 'Nie udało się otworzyć tego pliku. Wybierz zdjęcie JPG, PNG albo WebP.', meme_copy_fail: 'Nie udało się', meme_own_color: 'Własny kolor',
         meme_font_classic: 'Anton (klasyczna)', meme_font_modern: 'Inter (nowoczesna)', meme_font_fancy: 'Great Vibes (ozdobna)', meme_font_comic: 'Comic Sans',
         meme_upload_btn: 'Wgraj zdjęcie', bmi_calc: 'Oblicz BMI', conv_temp: 'Temperatura',
         color_save: 'Zapisz kolor', qr_input_title: 'Wpisz tekst lub link', qr_medium: 'Średni (200px)',
@@ -3733,7 +3737,7 @@ var i18n = {
         tile_calc: 'Calculator', tile_conv: 'Converter', tile_timer: 'Stopwatch', tile_note: 'Notepad',
         tile_color: 'Colours', tile_qr: 'QR Code', tile_back: 'Mini Apps',
         meme_style: 'Layout', meme_style_classic: 'Classic', meme_style_bar: 'Caption bar', meme_top_ph: 'TOP TEXT...', meme_bottom_ph: 'BOTTOM TEXT...', meme_bar_ph: 'When someone says beagles don\'t listen...',
-        meme_random: 'Random text', meme_copy: 'Copy image', meme_copied: 'Copied!', meme_need_img: 'Pick a photo or a template first!', meme_own_color: 'Custom colour',
+        meme_random: 'Random text', meme_copy: 'Copy image', meme_copied: 'Copied!', meme_need_img: 'Pick a photo or a template first!', meme_bad_img: 'This file could not be opened. Choose a JPG, PNG or WebP photo.', meme_copy_fail: 'Copy failed', meme_own_color: 'Custom colour',
         meme_font_classic: 'Anton (classic)', meme_font_modern: 'Inter (modern)', meme_font_fancy: 'Great Vibes (fancy)', meme_font_comic: 'Comic Sans',
         meme_upload_btn: 'Upload image', bmi_calc: 'Calculate BMI', conv_temp: 'Temperature',
         color_save: 'Save colour', qr_input_title: 'Enter text or a link', qr_medium: 'Medium (200px)',
@@ -3832,7 +3836,7 @@ var i18n = {
         tile_calc: 'Rechner', tile_conv: 'Umrechner', tile_timer: 'Stoppuhr', tile_note: 'Notiz',
         tile_color: 'Farben', tile_qr: 'QR-Code', tile_back: 'Mini-Apps',
         meme_style: 'Layout', meme_style_classic: 'Klassisch', meme_style_bar: 'Text im Balken', meme_top_ph: 'TEXT OBEN...', meme_bottom_ph: 'TEXT UNTEN...', meme_bar_ph: 'Wenn jemand sagt, Beagles hören nicht...',
-        meme_random: 'Zufallstext', meme_copy: 'Bild kopieren', meme_copied: 'Kopiert!', meme_need_img: 'Wähle zuerst ein Foto oder eine Vorlage!', meme_own_color: 'Eigene Farbe',
+        meme_random: 'Zufallstext', meme_copy: 'Bild kopieren', meme_copied: 'Kopiert!', meme_need_img: 'Wähle zuerst ein Foto oder eine Vorlage!', meme_bad_img: 'Diese Datei lässt sich nicht öffnen. Wähle ein Foto als JPG, PNG oder WebP.', meme_copy_fail: 'Fehlgeschlagen', meme_own_color: 'Eigene Farbe',
         meme_font_classic: 'Anton (klassisch)', meme_font_modern: 'Inter (modern)', meme_font_fancy: 'Great Vibes (verspielt)', meme_font_comic: 'Comic Sans',
         meme_upload_btn: 'Bild hochladen', bmi_calc: 'BMI berechnen', conv_temp: 'Temperatur',
         color_save: 'Farbe speichern', qr_input_title: 'Text oder Link eingeben', qr_medium: 'Mittel (200px)',
@@ -4855,7 +4859,18 @@ function setMemeStyle(styl) {
     gora.placeholder = styl === 'bar' ? T('meme_bar_ph', 'Kiedy ktoś mówi, że beagle się nie słucha...') : T('meme_top_ph', 'TEN GÓRNY TEKST...');
     gora.maxLength = styl === 'bar' ? 160 : 120;
     if (styl === 'bar') memePos.top = null;
+    // nietknięty tekst z losowania układa się na nowo; własnego tekstu nie ruszamy
+    var dol = document.getElementById('memeBottom');
+    if (memePara && gora.value === memePara.wpisane[0] && dol.value === memePara.wpisane[1]) wpiszPareMema(memePara.para);
     renderMeme();
+}
+var memePara = null;
+function wpiszPareMema(para) {
+    var pasek = memeStyl === 'bar';
+    var wpisane = pasek ? [para[0].replace(/:$/, '') + (/:$/.test(para[0]) ? ': ' : ' — ') + para[1], ''] : [para[0], para[1]];
+    document.getElementById('memeTop').value = wpisane[0];
+    document.getElementById('memeBottom').value = wpisane[1];
+    memePara = { para: para, wpisane: wpisane };
 }
 
 // Pomysły na napisy (para: góra / dół). W układzie „pasek” idzie tylko górny.
@@ -4869,13 +4884,7 @@ function losujTekstMema() {
     var lista = MEME_POMYSLY[currentLang] || MEME_POMYSLY.pl, i;
     do { i = Math.floor(Math.random() * lista.length); } while (lista.length > 1 && i === memeOstatniPomysl);
     memeOstatniPomysl = i;
-    if (memeStyl === 'bar') {
-        document.getElementById('memeTop').value = lista[i][0] + ' — ' + lista[i][1];
-        document.getElementById('memeBottom').value = '';
-    } else {
-        document.getElementById('memeTop').value = lista[i][0];
-        document.getElementById('memeBottom').value = lista[i][1];
-    }
+    wpiszPareMema(lista[i]);
     // bez zdjęcia losujemy też szablon, żeby od razu było co zobaczyć
     if (!memeImage) {
         var szablony = document.querySelectorAll('.meme-tpl');
@@ -4889,27 +4898,31 @@ function ustawObrazMema(img) {
     renderMeme();
 }
 
+var memeWczytanie = 0; // numer ostatniego żądania — wolniejszy, starszy obraz nie nadpisze nowszego
 function wczytajPlikMema(file) {
-    if (!file || !/^image\//.test(file.type)) return;
-    var reader = new FileReader();
-    reader.onload = function(e) {
-        var img = new Image();
-        img.onload = function() { ustawObrazMema(img); };
-        img.src = e.target.result;
+    if (!file) return;
+    var nr = ++memeWczytanie, url = URL.createObjectURL(file), img = new Image();
+    img.onload = function() {
+        URL.revokeObjectURL(url);
+        if (nr !== memeWczytanie) return;
+        document.querySelectorAll('.meme-tpl').forEach(function(b) { b.classList.remove('active'); });
+        ustawObrazMema(img);
     };
-    reader.readAsDataURL(file);
-    document.querySelectorAll('.meme-tpl').forEach(function(b) { b.classList.remove('active'); });
+    // np. HEIC z iPhone'a w Chrome — wcześniej nic się nie działo i nie było wiadomo dlaczego
+    img.onerror = function() { URL.revokeObjectURL(url); alert(T('meme_bad_img', 'Nie udało się otworzyć tego pliku. Wybierz zdjęcie JPG, PNG albo WebP.')); };
+    img.src = url;
 }
 
 function loadMemeImage(input) {
     if (input.files && input.files[0]) wczytajPlikMema(input.files[0]);
+    input.value = ''; // żeby to samo zdjęcie dało się wybrać drugi raz
 }
 
 // szablony są na naszym serwerze — płótno nie jest „skażone”, pobieranie działa
 function loadMemeSample(btn) {
     document.querySelectorAll('.meme-tpl').forEach(function(b) { b.classList.toggle('active', b === btn); });
-    var img = new Image();
-    img.onload = function() { ustawObrazMema(img); };
+    var nr = ++memeWczytanie, img = new Image();
+    img.onload = function() { if (nr === memeWczytanie) ustawObrazMema(img); };
     img.src = btn.dataset.src;
 }
 
@@ -5477,7 +5490,30 @@ function memeLinie(ctx, txt, maxW) {
     return wynik;
 }
 
-function renderMeme(bezPodpisu) {
+// Największa czcionka (od żądanej w dół), przy której napis mieści się w polu maxW × maxH.
+// Długi tekst wcześniej wychodził poza zdjęcie.
+function dopasujNapis(ctx, tekst, font, rozmiar, interlinia, maxW, maxH) {
+    var min = Math.max(10, Math.round(rozmiar * 0.2)), linie;
+    for (var r = rozmiar; ; r = Math.max(min, Math.floor(r * 0.94))) {
+        ctx.font = font(r);
+        linie = memeLinie(ctx, tekst, maxW);
+        var szer = Math.max.apply(null, linie.map(function(l) { return ctx.measureText(l).width; }).concat(0));
+        if (r <= min || (szer <= maxW && linie.length * r * interlinia <= maxH)) return { rozmiar: r, linie: linie, szer: szer };
+    }
+}
+
+// Polskie litery są w osobnym pliku czcionki (latin-ext), więc prosimy o nią z konkretnym
+// tekstem i rysujemy jeszcze raz, gdy dojdzie. Bez tego „ą/ż” bywały innym krojem.
+var memeFontyGotowe = {};
+function doczytajFontMema(css, tekst) {
+    if (!document.fonts || !document.fonts.load) return;
+    var klucz = css + (/[^\u0000-\u00ff]/.test(tekst) ? '|ext' : '');
+    if (memeFontyGotowe[klucz]) return;
+    memeFontyGotowe[klucz] = true;
+    document.fonts.load(css, tekst || 'A').then(function(l) { if (l.length) renderMeme(); }, function() { memeFontyGotowe[klucz] = false; });
+}
+
+function renderMeme() {
     var canvas = document.getElementById('memeCanvas');
     var placeholder = document.getElementById('memePlaceholder');
     if (!memeImage) return;
@@ -5497,11 +5533,14 @@ function renderMeme(bezPodpisu) {
     // Układ „pasek”: górny tekst w białym pasku nad zdjęciem, zwykłe litery, bez obrysu
     var pasek = 0, pasekLinie = [], pasekFont = 0, pasekOdstep = 0;
     var tekstPaska = (document.getElementById('memeTop').value || '').trim();
+    var fontPaska = function(r) { return (krój === 'Great Vibes' ? '' : '600 ') + r + 'px "' + (krój === 'Anton' ? 'Inter' : krój) + '", Arial, sans-serif'; };
+    // Anton ma tylko jedną grubość — sztuczne pogrubienie zlewało litery
+    var fontNapisu = function(r) { return (krój === 'Inter' ? '800 ' : (krój === 'Comic Sans MS' ? 'bold ' : '')) + r + 'px "' + krój + '", Impact, "Arial Black", sans-serif'; };
+    doczytajFontMema(fontNapisu(40), topText + bottomText);
+    doczytajFontMema('600 40px Inter', tekstPaska);
     if (memeStyl === 'bar' && tekstPaska) {
-        pasekFont = Math.max(14, Math.round(fontSize * 0.62));
-        canvas.width = w;
-        ctx.font = (krój === 'Anton' ? '' : (krój === 'Great Vibes' ? '' : '600 ')) + pasekFont + 'px "' + (krój === 'Anton' ? 'Inter' : krój) + '", Arial, sans-serif';
-        pasekLinie = memeLinie(ctx, tekstPaska, w * 0.9);
+        var dopPaska = dopasujNapis(ctx, tekstPaska, fontPaska, Math.max(14, Math.round(fontSize * 0.62)), 1.28, w * 0.9, h * 0.45);
+        pasekFont = dopPaska.rozmiar; pasekLinie = dopPaska.linie;
         pasekOdstep = Math.round(pasekFont * 1.28);
         pasek = pasekLinie.length * pasekOdstep + Math.round(pasekFont * 1.3);
         topText = '';
@@ -5509,41 +5548,44 @@ function renderMeme(bezPodpisu) {
     canvas.width = w; canvas.height = h + pasek;
     if (pasek) {
         ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, pasek);
-        ctx.font = (krój === 'Great Vibes' ? '' : '600 ') + pasekFont + 'px "' + (krój === 'Anton' ? 'Inter' : krój) + '", Arial, sans-serif';
+        ctx.font = fontPaska(pasekFont);
         ctx.fillStyle = '#111111'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
         pasekLinie.forEach(function(l, i) { ctx.fillText(l, w * 0.05, Math.round(pasekFont * 0.65) + i * pasekOdstep); });
         ctx.translate(0, pasek);
     }
     ctx.drawImage(memeImage, 0, 0, w, h);
-    ctx.font = (krój === 'Inter' ? '800 ' : (krój === 'Great Vibes' ? '' : 'bold ')) + fontSize + 'px "' + krój + '", Impact, "Arial Black", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.lineJoin = 'round';
     var obrys = document.getElementById('memeOutline').checked;
-    ctx.lineWidth = Math.max(2, fontSize / 8);
     ctx.strokeStyle = memeTextColor === '#000000' ? '#FFFFFF' : '#000000';
     ctx.fillStyle = memeTextColor;
-    var odstep = Math.round(fontSize * 1.08);
-    var margines = Math.round(fontSize * 0.35);
+    var interlinia = krój === 'Anton' ? 1.22 : 1.16;
+    // dwa napisy dzielą zdjęcie na pół, jeden może zająć więcej
+    var maxWys = h * (topText.trim() && bottomText.trim() ? 0.42 : 0.8);
     memeBoxes = { _h: h };
     [['top', topText], ['bottom', bottomText]].forEach(function(para) {
         var klucz = para[0], tekst = para[1];
         if (!tekst.trim()) return;
-        var linie = memeLinie(ctx, tekst, w * 0.94);
+        var dop = dopasujNapis(ctx, tekst.trim(), fontNapisu, fontSize, interlinia, w * 0.92, maxWys);
+        var linie = dop.linie, szer = dop.szer;
+        var odstep = Math.round(dop.rozmiar * interlinia), margines = Math.round(dop.rozmiar * 0.35);
         var wys = linie.length * odstep;
-        var szer = Math.max.apply(null, linie.map(function(l) { return ctx.measureText(l).width; }));
+        ctx.lineWidth = Math.max(2, dop.rozmiar / 7);
         var cx, y;
-        if (memePos[klucz]) { cx = memePos[klucz].x * w; y = memePos[klucz].y * h - wys / 2; }
+        if (memePos[klucz]) {
+            // przesunięty napis zawsze w całości na zdjęciu
+            cx = Math.min(w - szer / 2, Math.max(szer / 2, memePos[klucz].x * w));
+            y = Math.min(h - wys, Math.max(0, memePos[klucz].y * h - wys / 2));
+        }
         else {
             // dolny napis nad podpisem beagleapps.pl, żeby się nie nakładały
             var podpisH = document.getElementById('memeMark').checked ? Math.max(12, Math.round(Math.min(w, h) * 0.028)) * 1.3 : 0;
             cx = w / 2; y = klucz === 'top' ? margines : h - margines - wys - podpisH;
         }
-        linie.forEach(function(l, i) {
-            var ly = y + i * odstep;
-            if (obrys) ctx.strokeText(l, cx, ly);
-            ctx.fillText(l, cx, ly);
-        });
+        // najpierw wszystkie obrysy, potem wypełnienia — obrys nie zachodzi na sąsiednią linię
+        if (obrys) linie.forEach(function(l, i) { ctx.strokeText(l, cx, y + i * odstep); });
+        linie.forEach(function(l, i) { ctx.fillText(l, cx, y + i * odstep); });
         memeBoxes[klucz] = { x: cx - szer / 2 - margines, y: y - margines, w: szer + 2 * margines, h: wys + 2 * margines, cx: cx, cy: y + wys / 2 };
     });
     if (document.getElementById('memeMark').checked) {
@@ -5558,7 +5600,7 @@ function renderMeme(bezPodpisu) {
 }
 
 function wrapMemeText(ctx, text, maxWidth) {
-    var words = text.split(' '), lines = [], cur = '';
+    var words = text.trim().split(/\s+/), lines = [], cur = '';
     words.forEach(function(w) {
         var test = cur ? cur + ' ' + w : w;
         if (ctx.measureText(test).width > maxWidth && cur) { lines.push(cur); cur = w; }
@@ -5581,24 +5623,29 @@ function resetMemePositions() {
         var pasek = canvas.height - (memeBoxes._h || canvas.height);
         return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height - pasek };
     }
-    canvas.addEventListener('pointerdown', function(e) {
-        if (!memeImage) return;
-        var p = punkt(e);
-        ['bottom', 'top'].some(function(k) {
-            if (memeStyl === 'bar' && k === 'top') return false;
+    function napisPod(p, zapas) {
+        return ['bottom', 'top'].find(function(k) {
             var b = memeBoxes[k];
-            if (b && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) {
-                memeDrag = { klucz: k, dx: p.x - b.cx, dy: p.y - b.cy };
-                canvas.setPointerCapture(e.pointerId);
-                canvas.classList.add('ciagnie');
-                return true;
-            }
-            return false;
+            return b && p.x >= b.x - zapas && p.x <= b.x + b.w + zapas && p.y >= b.y - zapas && p.y <= b.y + b.h + zapas;
         });
+    }
+    // ok. 10 px ekranu zapasu na palec
+    function zapasPalca() { return 10 * canvas.width / (canvas.getBoundingClientRect().width || 1); }
+    // Palec na napisie przesuwa napis, palec obok — normalnie przewija stronę
+    canvas.addEventListener('touchstart', function(e) {
+        if (memeImage && e.touches.length === 1 && napisPod(punkt(e.touches[0]), zapasPalca())) e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener('pointerdown', function(e) {
+        if (!memeImage || e.button > 0) return;
+        var p = punkt(e), k = napisPod(p, e.pointerType === 'touch' ? zapasPalca() : 0);
+        if (!k) return;
+        memeDrag = { klucz: k, dx: p.x - memeBoxes[k].cx, dy: p.y - memeBoxes[k].cy };
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        canvas.classList.add('ciagnie');
     });
     canvas.addEventListener('pointermove', function(e) {
-        if (!memeDrag) return;
         var p = punkt(e);
+        if (!memeDrag) { canvas.classList.toggle('nad-napisem', !!napisPod(p, 0)); return; }
         memePos[memeDrag.klucz] = {
             x: Math.min(0.98, Math.max(0.02, (p.x - memeDrag.dx) / canvas.width)),
             y: Math.min(0.98, Math.max(0.02, (p.y - memeDrag.dy) / (memeBoxes._h || canvas.height)))
@@ -5664,7 +5711,11 @@ function copyMeme(btn) {
             var l = btn.querySelector('span'), stary = l.textContent;
             l.textContent = T('meme_copied', 'Skopiowano!');
             setTimeout(function() { l.textContent = T('meme_copy', stary); }, 1600);
-        }).catch(function() {});
+        }).catch(function() {
+            var l = btn.querySelector('span');
+            l.textContent = T('meme_copy_fail', 'Nie udało się');
+            setTimeout(function() { l.textContent = T('meme_copy', 'Kopiuj obraz'); }, 1600);
+        });
     }, 'image/png');
 }
 
