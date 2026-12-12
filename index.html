@@ -1797,6 +1797,20 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
     color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
 }
+.timer-lap-row.naj span:first-child { color: #34d399; }
+.timer-lap-row.wolne span:first-child { color: #f87171; }
+.timer-display { font-variant-numeric: tabular-nums; }
+.cd-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 280px; margin: 0 auto 16px; }
+.cd-preset { min-width: 58px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 50px; background: var(--bg-surface); color: var(--text-primary); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: var(--transition); }
+.cd-preset:hover { border-color: var(--secondary); }
+.cd-bar { height: 8px; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--border); overflow: hidden; margin: 0 0 18px; }
+.cd-bar div { height: 100%; width: 100%; background: var(--secondary); }
+.cd-koniec { font-size: 0.85rem; color: var(--text-secondary); margin: -6px 0 16px; }
+.cd-sound { justify-content: center; margin-top: 14px; }
+#countdownMode [hidden] { display: none; }
+#countdownMode.dzwoni .timer-display { color: var(--secondary); animation: cdMiga 1s ease-in-out infinite; }
+@keyframes cdMiga { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { #countdownMode.dzwoni .timer-display { animation: none; } }
 .countdown-set { display: flex; justify-content: center; gap: 10px; margin: 10px 0 18px; }
 .cd-field { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .cd-field label { font-size: 0.75rem; color: var(--text-muted); }
@@ -2617,28 +2631,40 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
                 <div class="ma-card ma-center">
                     <div class="timer-tabs">
                         <button class="timer-tab active" id="stopwatchTab" onclick="switchTimerMode('stopwatch')" data-i18n="tile_timer">Stoper</button>
-                        <button class="timer-tab" id="countdownTab" onclick="switchTimerMode('countdown')">Timer</button>
+                        <button class="timer-tab" id="countdownTab" onclick="switchTimerMode('countdown')" data-i18n="timer_countdown">Minutnik</button>
                     </div>
                     <div id="stopwatchMode">
                         <div class="timer-display" id="swDisplay">00:00.00</div>
                         <div class="timer-btns">
-                            <button class="ma-btn" id="swStartBtn" onclick="swToggle()"><i class="fas fa-play"></i> Start</button>
-                            <button class="ma-btn ma-btn-outline" onclick="swReset()"><i class="fas fa-redo"></i> Reset</button>
+                            <button class="ma-btn" id="swStartBtn" onclick="swToggle()"><i class="fas fa-play"></i> <span data-i18n="timer_start">Start</span></button>
+                            <button class="ma-btn ma-btn-outline" onclick="swReset()"><i class="fas fa-redo"></i> <span data-i18n="timer_reset">Reset</span></button>
                             <button class="ma-btn ma-btn-outline" onclick="swLap()"><i class="fas fa-flag"></i> <span data-i18n="timer_lap">Okrążenie</span></button>
                         </div>
                         <div class="timer-laps" id="swLaps"></div>
                     </div>
                     <div id="countdownMode" style="display:none;">
+                        <div class="cd-presets" id="cdPresets">
+                            <button class="cd-preset" onclick="cdSzybki(1)">1 min</button>
+                            <button class="cd-preset" onclick="cdSzybki(3)">3 min</button>
+                            <button class="cd-preset" onclick="cdSzybki(5)">5 min</button>
+                            <button class="cd-preset" onclick="cdSzybki(10)">10 min</button>
+                            <button class="cd-preset" onclick="cdSzybki(15)">15 min</button>
+                            <button class="cd-preset" onclick="cdSzybki(30)">30 min</button>
+                        </div>
                         <div class="countdown-set" id="cdSet">
                             <div class="cd-field"><input type="number" class="cd-input" id="cdH" value="0" min="0" max="23"><label for="cdH">h</label></div>
                             <div class="cd-field"><input type="number" class="cd-input" id="cdM" value="5" min="0" max="59"><label for="cdM">min</label></div>
                             <div class="cd-field"><input type="number" class="cd-input" id="cdS" value="0" min="0" max="59"><label for="cdS">s</label></div>
                         </div>
-                        <div class="timer-display" id="cdDisplay" style="display:none;">00:05:00</div>
+                        <div class="timer-display" id="cdDisplay" role="timer" style="display:none;">05:00</div>
+                        <div class="cd-bar" id="cdBar" hidden><div></div></div>
+                        <div class="cd-koniec" id="cdKoniecTip" role="alert" hidden></div>
                         <div class="timer-btns">
-                            <button class="ma-btn" id="cdStartBtn" onclick="cdToggle()"><i class="fas fa-play"></i> Start</button>
-                            <button class="ma-btn ma-btn-outline" onclick="cdReset()"><i class="fas fa-redo"></i> Reset</button>
+                            <button class="ma-btn" id="cdStartBtn" onclick="cdToggle()"><i class="fas fa-play"></i> <span data-i18n="timer_start">Start</span></button>
+                            <button class="ma-btn ma-btn-outline" id="cdPlusBtn" onclick="cdDodajMinute()" hidden><i class="fas fa-plus"></i> <span>1 min</span></button>
+                            <button class="ma-btn ma-btn-outline" onclick="cdReset()"><i class="fas fa-redo"></i> <span data-i18n="timer_reset">Reset</span></button>
                         </div>
+                        <label class="pass-check cd-sound"><input type="checkbox" id="cdSound" checked onchange="cdZmienDzwiek(this.checked)"> <span data-i18n="timer_sound">Dźwięk na koniec</span></label>
                     </div>
                 </div>
             </div>
@@ -3655,7 +3681,7 @@ var i18n = {
         bmi_norm: 'Norma', bmi_over: 'Nadwaga', bmi_obese: 'Otyłość',
         conv_weight: 'Waga', conv_length: 'Długość', conv_speed: 'Prędkość',
         conv_value_ph: 'Wpisz wartość', conv_result_ph: 'Wynik',
-        timer_lap: 'Okrążenie', note_chars: 'znaków', note_copy: 'Kopiuj', note_ph: 'Zacznij pisać...',
+        timer_lap: 'Okrążenie', timer_countdown: 'Minutnik', timer_reset: 'Reset', timer_sound: 'Dźwięk na koniec', timer_again: 'Jeszcze raz', timer_mute: 'Dotknij gdziekolwiek, żeby wyciszyć.', note_chars: 'znaków', note_copy: 'Kopiuj', note_ph: 'Zacznij pisać...',
         aria_volume: 'Głośność', aria_prev: 'Poprzedni utwór', aria_play: 'Odtwórz / pauza', aria_next: 'Następny utwór', aria_col_white: 'Biały', aria_col_black: 'Czarny', aria_col_red: 'Czerwony', aria_col_gold: 'Złoty', aria_col_green: 'Zielony', aria_col_blue: 'Błękitny', aria_conv_from: 'Wartość do przeliczenia', aria_conv_from_unit: 'Jednostka wejściowa', aria_conv_to: 'Wynik', aria_conv_to_unit: 'Jednostka wynikowa', aria_note: 'Treść notatki', aria_note_clear: 'Wyczyść notatkę', aria_color: 'Wybierz kolor', aria_copy_hex: 'Kopiuj HEX', aria_copy_rgb: 'Kopiuj RGB', aria_copy_hsl: 'Kopiuj HSL', aria_qr_size: 'Rozmiar kodu QR', aria_qr_color: 'Kolor kodu QR', aria_typing: 'Pole do przepisywania tekstu', aria_up: 'W górę', aria_down: 'W dół', aria_left: 'W lewo', aria_right: 'W prawo',
         color_clear: 'wyczyść',
         qr_small: 'Mały (150px)', qr_big: 'Duży (300px)', qr_hint: 'Wpisz tekst żeby wygenerować QR',
@@ -3754,7 +3780,7 @@ var i18n = {
         bmi_norm: 'Normal', bmi_over: 'Overweight', bmi_obese: 'Obese',
         conv_weight: 'Weight', conv_length: 'Length', conv_speed: 'Speed',
         conv_value_ph: 'Enter a value', conv_result_ph: 'Result',
-        timer_lap: 'Lap', note_chars: 'characters', note_copy: 'Copy', note_ph: 'Start typing...',
+        timer_lap: 'Lap', timer_countdown: 'Timer', timer_reset: 'Reset', timer_sound: 'Sound at the end', timer_again: 'Again', timer_mute: 'Tap anywhere to mute.', note_chars: 'characters', note_copy: 'Copy', note_ph: 'Start typing...',
         aria_volume: 'Volume', aria_prev: 'Previous track', aria_play: 'Play / pause', aria_next: 'Next track', aria_col_white: 'White', aria_col_black: 'Black', aria_col_red: 'Red', aria_col_gold: 'Gold', aria_col_green: 'Green', aria_col_blue: 'Sky blue', aria_conv_from: 'Value to convert', aria_conv_from_unit: 'Input unit', aria_conv_to: 'Result', aria_conv_to_unit: 'Output unit', aria_note: 'Note text', aria_note_clear: 'Clear note', aria_color: 'Pick a colour', aria_copy_hex: 'Copy HEX', aria_copy_rgb: 'Copy RGB', aria_copy_hsl: 'Copy HSL', aria_qr_size: 'QR code size', aria_qr_color: 'QR code colour', aria_typing: 'Typing field', aria_up: 'Up', aria_down: 'Down', aria_left: 'Left', aria_right: 'Right',
         color_clear: 'clear',
         qr_small: 'Small (150px)', qr_big: 'Large (300px)', qr_hint: 'Type something to generate a QR code',
@@ -3853,7 +3879,7 @@ var i18n = {
         bmi_norm: 'Normal', bmi_over: 'Übergewicht', bmi_obese: 'Adipositas',
         conv_weight: 'Gewicht', conv_length: 'Länge', conv_speed: 'Geschwindigkeit',
         conv_value_ph: 'Wert eingeben', conv_result_ph: 'Ergebnis',
-        timer_lap: 'Runde', note_chars: 'Zeichen', note_copy: 'Kopieren', note_ph: 'Schreib los...',
+        timer_lap: 'Runde', timer_countdown: 'Timer', timer_reset: 'Zurücksetzen', timer_sound: 'Ton am Ende', timer_again: 'Nochmal', timer_mute: 'Zum Stummschalten irgendwo tippen.', note_chars: 'Zeichen', note_copy: 'Kopieren', note_ph: 'Schreib los...',
         aria_volume: 'Lautstärke', aria_prev: 'Vorheriger Titel', aria_play: 'Abspielen / Pause', aria_next: 'Nächster Titel', aria_col_white: 'Weiß', aria_col_black: 'Schwarz', aria_col_red: 'Rot', aria_col_gold: 'Gold', aria_col_green: 'Grün', aria_col_blue: 'Himmelblau', aria_conv_from: 'Umzurechnender Wert', aria_conv_from_unit: 'Ausgangseinheit', aria_conv_to: 'Ergebnis', aria_conv_to_unit: 'Zieleinheit', aria_note: 'Notiztext', aria_note_clear: 'Notiz löschen', aria_color: 'Farbe wählen', aria_copy_hex: 'HEX kopieren', aria_copy_rgb: 'RGB kopieren', aria_copy_hsl: 'HSL kopieren', aria_qr_size: 'QR-Code-Größe', aria_qr_color: 'QR-Code-Farbe', aria_typing: 'Tippfeld', aria_up: 'Hoch', aria_down: 'Runter', aria_left: 'Links', aria_right: 'Rechts',
         color_clear: 'leeren',
         qr_small: 'Klein (150px)', qr_big: 'Groß (300px)', qr_hint: 'Text eingeben, um einen QR-Code zu erzeugen',
@@ -4832,7 +4858,11 @@ function showMiniApp(id) {
     if (launcher) launcher.style.display = 'none';
     if (topbar) topbar.style.display = 'flex';
     var title = document.getElementById('miniAppTitle');
-    if (title) title.textContent = MINI_APP_NAMES[id] || '';
+    if (title) {
+        // emoji osobno, nazwa z kluczem kafelka — tłumaczy się razem ze stroną
+        var nazwa = (MINI_APP_NAMES[id] || '').split(' '), emoji = nazwa.shift(), klucz = 'tile_' + id;
+        title.innerHTML = emoji + ' <span' + (i18n.pl[klucz] ? ' data-i18n="' + klucz + '"' : '') + '>' + T(klucz, nazwa.join(' ')) + '</span>';
+    }
 }
 
 function backToMiniApps() {
@@ -5175,15 +5205,23 @@ function doConvert() {
 /* --- STOPER I MINUTNIK --- */
 
 var swOd = 0, swPrzesuniecie = 0, swInterwal = null, swOkrazenia = [];
-var cdKoniec = 0, cdInterwal = null, cdPozostalo = 0;
 
 function dwie(n) { return (n < 10 ? '0' : '') + n; }
 
 function swFormat(ms) {
     var setne = Math.floor((ms % 1000) / 10);
-    var sek = Math.floor(ms / 1000) % 60;
-    var min = Math.floor(ms / 60000);
-    return dwie(min) + ':' + dwie(sek) + '.' + dwie(setne);
+    var s = Math.floor(ms / 1000), h = Math.floor(s / 3600);
+    return (h ? h + ':' : '') + dwie(Math.floor(s / 60) % 60) + ':' + dwie(s % 60) + '.' + dwie(setne);
+}
+
+function cdFormat(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600);
+    return (h ? h + ':' : '') + dwie(Math.floor(s / 60) % 60) + ':' + dwie(s % 60);
+}
+
+// data-i18n na etykiecie: przycisk tłumaczy się też przy zmianie języka w trakcie odliczania
+function timerPrzycisk(id, ikona, klucz, zapas) {
+    document.getElementById(id).innerHTML = '<i class="fas fa-' + ikona + '"></i> <span data-i18n="' + klucz + '">' + T(klucz, zapas) + '</span>';
 }
 
 function switchTimerMode(tryb) {
@@ -5194,19 +5232,38 @@ function switchTimerMode(tryb) {
     document.getElementById('countdownTab').classList.toggle('active', !stoper);
 }
 
+/* Ekran nie gaśnie, dopóki coś mierzy czas. Przeglądarka sama zwalnia blokadę
+   po ukryciu karty, więc po powrocie prosimy o nią jeszcze raz. */
+var ekranBlokada = null, ekranCzeka = false;
+function ekranPilnuj() {
+    var potrzebna = !!(swInterwal || cdInterwal);
+    if (!potrzebna) {
+        if (ekranBlokada) { ekranBlokada.release().catch(function () {}); ekranBlokada = null; }
+        return;
+    }
+    if (ekranBlokada || ekranCzeka || !navigator.wakeLock || document.hidden) return;
+    ekranCzeka = true;
+    navigator.wakeLock.request('screen').then(function (b) {
+        ekranCzeka = false; ekranBlokada = b;
+        b.addEventListener('release', function () { if (ekranBlokada === b) ekranBlokada = null; });
+        ekranPilnuj(); // w międzyczasie mogła paść pauza
+    }, function () { ekranCzeka = false; });
+}
+
 function swToggle() {
-    var btn = document.getElementById('swStartBtn');
     if (swInterwal) {
         clearInterval(swInterwal); swInterwal = null;
         swPrzesuniecie += Date.now() - swOd;
-        btn.innerHTML = '<i class="fas fa-play"></i> ' + T('timer_start', 'Start');
-        return;
+        document.getElementById('swDisplay').textContent = swFormat(swPrzesuniecie);
+        timerPrzycisk('swStartBtn', 'play', 'timer_start', 'Start');
+        return ekranPilnuj();
     }
     swOd = Date.now();
     swInterwal = setInterval(function () {
         document.getElementById('swDisplay').textContent = swFormat(swPrzesuniecie + (Date.now() - swOd));
     }, 31);
-    btn.innerHTML = '<i class="fas fa-pause"></i> ' + T('timer_pause', 'Pauza');
+    timerPrzycisk('swStartBtn', 'pause', 'timer_pause', 'Pauza');
+    ekranPilnuj();
 }
 
 function swReset() {
@@ -5214,64 +5271,210 @@ function swReset() {
     swPrzesuniecie = 0; swOkrazenia = [];
     document.getElementById('swDisplay').textContent = '00:00.00';
     document.getElementById('swLaps').innerHTML = '';
-    document.getElementById('swStartBtn').innerHTML = '<i class="fas fa-play"></i> ' + T('timer_start', 'Start');
+    timerPrzycisk('swStartBtn', 'play', 'timer_start', 'Start');
+    ekranPilnuj();
 }
 
 function swLap() {
-    if (!swInterwal && swPrzesuniecie === 0) return;
-    var teraz = swPrzesuniecie + (swInterwal ? Date.now() - swOd : 0);
+    if (!swInterwal) return;
+    var teraz = swPrzesuniecie + Date.now() - swOd;
     var poprzednie = swOkrazenia.length ? swOkrazenia[swOkrazenia.length - 1].czas : 0;
     swOkrazenia.push({ czas: teraz, roznica: teraz - poprzednie });
+    // najszybsze i najwolniejsze okrążenie mają sens dopiero od trzech
+    var r = swOkrazenia.map(function (o) { return o.roznica; }), wyr = r.length > 2;
+    var min = r.indexOf(Math.min.apply(null, r)), max = r.indexOf(Math.max.apply(null, r));
     document.getElementById('swLaps').innerHTML = swOkrazenia.map(function (o, i) {
-        return '<div class="timer-lap-row"><span>' + T('timer_lap', 'Okrążenie') + ' ' + (i + 1) +
-            '</span><span>+' + swFormat(o.roznica) + '</span><span>' + swFormat(o.czas) + '</span></div>';
+        var kl = wyr && i === min ? ' naj' : wyr && i === max ? ' wolne' : '';
+        return '<div class="timer-lap-row' + kl + '"><span><span data-i18n="timer_lap">' + T('timer_lap', 'Okrążenie') + '</span> ' + (i + 1) +
+            (kl === ' naj' ? ' ▲' : kl ? ' ▼' : '') + '</span><span>+' + swFormat(o.roznica) + '</span><span>' + swFormat(o.czas) + '</span></div>';
     }).reverse().join('');
 }
 
+/* Minutnik: cdCalosc = ustawiony czas (pasek postępu, „Jeszcze raz”),
+   cdPozostalo = ile zostało po pauzie. */
+var CD_KLUCZ = 'beagle-minutnik';
+var cdKoniec = 0, cdInterwal = null, cdPozostalo = 0, cdCalosc = 0, cdDzwiek = true;
+var cdTytul = null, cdBudzik = null, cdAudio = null, cdDzwonek = null;
+
+function cdZapisz() {
+    try { localStorage.setItem(CD_KLUCZ, JSON.stringify({ ms: cdCalosc, dzwiek: cdDzwiek })); } catch (e) {}
+}
+
+function cdUstawPola(ms) {
+    var s = Math.round(ms / 1000);
+    document.getElementById('cdH').value = Math.floor(s / 3600);
+    document.getElementById('cdM').value = Math.floor(s / 60) % 60;
+    document.getElementById('cdS').value = s % 60;
+}
+
+function cdZPol() {
+    function pole(id) { return Math.max(0, parseInt(document.getElementById(id).value, 10) || 0); }
+    var s = (pole('cdH') * 60 + pole('cdM')) * 60 + pole('cdS');
+    return Math.min(s, 24 * 3600) * 1000;
+}
+
+function cdWidok(ustawianie) {
+    document.getElementById('cdSet').style.display = ustawianie ? '' : 'none';
+    document.getElementById('cdPresets').hidden = !ustawianie;
+    document.getElementById('cdDisplay').style.display = ustawianie ? 'none' : '';
+    document.getElementById('cdBar').hidden = ustawianie;
+    document.getElementById('cdPlusBtn').hidden = ustawianie;
+    document.getElementById('cdKoniecTip').hidden = true;
+}
+
 function cdPokaz(ms) {
-    var s = Math.max(0, Math.ceil(ms / 1000));
-    document.getElementById('cdDisplay').textContent =
-        dwie(Math.floor(s / 3600)) + ':' + dwie(Math.floor(s / 60) % 60) + ':' + dwie(s % 60);
+    document.getElementById('cdDisplay').textContent = cdFormat(ms);
+    document.querySelector('#cdBar div').style.width = (cdCalosc ? Math.min(100, Math.max(0, ms / cdCalosc * 100)) : 0) + '%';
+}
+
+function cdTytulKarty(tekst) {
+    if (tekst === null) { if (cdTytul !== null) document.title = cdTytul; cdTytul = null; return; }
+    if (cdTytul === null) cdTytul = document.title;
+    document.title = tekst;
+}
+
+// Dźwięk można odblokować tylko w reakcji na dotyk, więc robimy to przy Start
+function cdOdblokujDzwiek() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !cdDzwiek) return;
+    try {
+        if (!cdAudio) cdAudio = new AC();
+        if (cdAudio.state !== 'running') cdAudio.resume().catch(function () {});
+    } catch (e) {}
+}
+
+function cdPiknij() {
+    if (cdDzwiek && cdAudio) {
+        try {
+            if (cdAudio.state !== 'running') cdAudio.resume().catch(function () {});
+            [0, 0.2, 0.4].forEach(function (op) {
+                var o = cdAudio.createOscillator(), g = cdAudio.createGain(), t = cdAudio.currentTime + op;
+                o.frequency.value = 880; o.type = 'triangle';
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+                o.connect(g); g.connect(cdAudio.destination);
+                o.start(t); o.stop(t + 0.18);
+            });
+        } catch (e) {}
+    }
+    if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch (e) {} }
+}
+
+function cdWycisz() {
+    if (!cdDzwonek) return;
+    clearInterval(cdDzwonek); cdDzwonek = null;
+    if (navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
+    document.removeEventListener('pointerdown', cdWycisz, true);
+    document.removeEventListener('keydown', cdWycisz, true);
+    document.getElementById('countdownMode').classList.remove('dzwoni');
+    // visibility zamiast hidden: zniknięcie napisu przesuwałoby „Jeszcze raz” spod palca i gubiło kliknięcie
+    document.getElementById('cdKoniecTip').style.visibility = 'hidden';
+    cdTytulKarty(null);
+}
+
+function cdAlarm() {
+    var ile = 0;
+    cdTytulKarty('⏰ ' + T('timer_done', 'Koniec!'));
+    var tip = document.getElementById('cdKoniecTip');
+    tip.textContent = T('timer_mute', 'Dotknij gdziekolwiek, żeby wyciszyć.');
+    tip.hidden = false;
+    tip.style.visibility = '';
+    document.getElementById('countdownMode').classList.add('dzwoni');
+    document.addEventListener('pointerdown', cdWycisz, true);
+    document.addEventListener('keydown', cdWycisz, true);
+    cdDzwonek = setInterval(function () {
+        if (++ile >= 20) return cdWycisz(); // po 30 s cichnie samo
+        cdPiknij();
+    }, 1500);
+    cdPiknij();
+}
+
+// W karcie w tle przeglądarka budzi zwykłe zegary nawet raz na minutę; workera nie spowalnia
+function cdNastawBudzik(ms) {
+    cdZdejmijBudzik();
+    try {
+        var url = URL.createObjectURL(new Blob(['onmessage=function(e){setTimeout(function(){postMessage(1)},e.data)}'], { type: 'text/javascript' }));
+        cdBudzik = new Worker(url);
+        URL.revokeObjectURL(url);
+        cdBudzik.onmessage = cdTik;
+        cdBudzik.postMessage(ms + 20);
+    } catch (e) { cdBudzik = null; }
+}
+function cdZdejmijBudzik() { if (cdBudzik) { cdBudzik.terminate(); cdBudzik = null; } }
+
+function cdTik() {
+    if (!cdInterwal) return;
+    var zostalo = cdKoniec - Date.now();
+    cdPokaz(zostalo);
+    if (zostalo > 0) return cdTytulKarty(cdFormat(zostalo) + ' · ' + T('timer_countdown', 'Minutnik'));
+    cdStop();
+    cdPozostalo = 0;
+    document.getElementById('cdDisplay').textContent = T('timer_done', 'Koniec!');
+    document.getElementById('cdPlusBtn').hidden = true;
+    timerPrzycisk('cdStartBtn', 'redo', 'timer_again', 'Jeszcze raz');
+    cdAlarm();
+}
+
+function cdStop() {
+    clearInterval(cdInterwal); cdInterwal = null;
+    cdZdejmijBudzik();
+    ekranPilnuj();
 }
 
 function cdToggle() {
-    var btn = document.getElementById('cdStartBtn');
     if (cdInterwal) {
-        clearInterval(cdInterwal); cdInterwal = null;
-        cdPozostalo = cdKoniec - Date.now();
-        btn.innerHTML = '<i class="fas fa-play"></i> ' + T('timer_start', 'Start');
-        return;
+        cdPozostalo = Math.max(1, cdKoniec - Date.now());
+        cdStop();
+        cdTytulKarty(null);
+        return timerPrzycisk('cdStartBtn', 'play', 'timer_start', 'Start');
     }
+    cdWycisz();
     if (cdPozostalo <= 0) {
-        var h = parseInt(document.getElementById('cdH').value, 10) || 0;
-        var m = parseInt(document.getElementById('cdM').value, 10) || 0;
-        var sek = parseInt(document.getElementById('cdS').value, 10) || 0;
-        cdPozostalo = ((h * 60 + m) * 60 + sek) * 1000;
+        cdPozostalo = cdZPol();
         if (cdPozostalo <= 0) return;
+        cdCalosc = cdPozostalo;
+        cdZapisz();
     }
-    document.getElementById('cdSet').style.display = 'none';
-    document.getElementById('cdDisplay').style.display = '';
+    cdOdblokujDzwiek();
+    cdWidok(false);
     cdKoniec = Date.now() + cdPozostalo;
-    cdPokaz(cdPozostalo);
-    cdInterwal = setInterval(function () {
-        var zostalo = cdKoniec - Date.now();
-        cdPokaz(zostalo);
-        if (zostalo <= 0) {
-            clearInterval(cdInterwal); cdInterwal = null; cdPozostalo = 0;
-            document.getElementById('cdDisplay').textContent = T('timer_done', 'Koniec!');
-            document.getElementById('cdStartBtn').innerHTML = '<i class="fas fa-play"></i> ' + T('timer_start', 'Start');
-            if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch (e) {} }
-        }
-    }, 200);
-    btn.innerHTML = '<i class="fas fa-pause"></i> ' + T('timer_pause', 'Pauza');
+    cdInterwal = setInterval(cdTik, 200);
+    cdNastawBudzik(cdPozostalo);
+    cdTik();
+    timerPrzycisk('cdStartBtn', 'pause', 'timer_pause', 'Pauza');
+    ekranPilnuj();
+}
+
+function cdSzybki(min) {
+    cdUstawPola(min * 60000);
+    cdPozostalo = 0;
+    cdToggle();
+}
+
+function cdDodajMinute() {
+    cdCalosc += 60000;
+    if (cdInterwal) { cdKoniec += 60000; cdNastawBudzik(cdKoniec - Date.now()); cdTik(); }
+    else { cdPozostalo += 60000; cdPokaz(cdPozostalo); }
 }
 
 function cdReset() {
-    clearInterval(cdInterwal); cdInterwal = null; cdPozostalo = 0;
-    document.getElementById('cdSet').style.display = '';
-    document.getElementById('cdDisplay').style.display = 'none';
-    document.getElementById('cdStartBtn').innerHTML = '<i class="fas fa-play"></i> ' + T('timer_start', 'Start');
+    cdWycisz();
+    cdStop();
+    cdPozostalo = 0;
+    cdTytulKarty(null);
+    cdWidok(true);
+    timerPrzycisk('cdStartBtn', 'play', 'timer_start', 'Start');
 }
+
+function cdZmienDzwiek(wl) {
+    cdDzwiek = wl;
+    if (!cdCalosc) cdCalosc = cdZPol();
+    cdZapisz();
+    cdOdblokujDzwiek();
+}
+
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { ekranPilnuj(); cdTik(); } });
 
 /* --- NOTATNIK --- */
 
@@ -5465,6 +5668,16 @@ function copyQRLink(ev) {
             }).join('');
             rysujZapisane();
             updateColor(document.getElementById('colorPicker').value);
+        }
+        if (document.getElementById('cdSet')) {
+            try {
+                var min = JSON.parse(localStorage.getItem(CD_KLUCZ));
+                if (min) {
+                    if (min.ms > 0) cdUstawPola(min.ms);
+                    cdDzwiek = min.dzwiek !== false;
+                    document.getElementById('cdSound').checked = cdDzwiek;
+                }
+            } catch (e) {}
         }
         var notatka = document.getElementById('noteArea');
         if (notatka) {
