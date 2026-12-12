@@ -1759,6 +1759,26 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 .conv-body { display: flex; flex-direction: column; gap: 10px; }
 .conv-row { display: grid; grid-template-columns: 1fr 120px; gap: 8px; }
 
+/* ── kod QR ── */
+.qr-typy { grid-template-columns: repeat(3, 1fr); }
+.qr-form { display: grid; gap: 10px; text-align: left; }
+#miniapp-qr [hidden] { display: none; }
+.qr-form label.qr-pole { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+.qr-form .ma-input, .qr-form .ma-select { margin-top: 4px; font-weight: 400; }
+.qr-form textarea.ma-input { resize: vertical; min-height: 72px; }
+.qr-kolory { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
+.qr-kolory .color-swatch.active { border-color: var(--secondary); box-shadow: 0 0 0 2px var(--secondary); }
+.qr-kolory input { width: 48px; height: 44px; padding: 2px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-surface); cursor: pointer; }
+.qr-podglad { margin: 18px auto 10px; min-height: 240px; display: flex; align-items: center; justify-content: center; }
+.qr-podglad canvas { width: 240px; height: 240px; border-radius: 12px; }
+.qr-pusto { color: var(--text-muted); }
+.qr-pusto i { display: block; font-size: 3rem; margin-bottom: 12px; opacity: 0.3; }
+.qr-info { min-height: 20px; margin: 0 0 12px; font-size: 0.82rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.qr-info.uwaga { color: #fbbf24; }
+.qr-akcje { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qr-akcje .ma-btn { margin-top: 0; padding: 11px 8px; }
+.qr-akcje :disabled { opacity: 0.45; cursor: default; }
+
 /* ── stoper i minutnik ── */
 .timer-tabs { display: flex; gap: 6px; margin-bottom: 18px; }
 .timer-tab {
@@ -2729,27 +2749,56 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
             <!-- QR CODE -->
             <div class="mini-app" id="miniapp-qr">
                 <div class="ma-card ma-center">
-                    <div class="ma-section-title" id="qrInputTitle" style="margin-bottom:12px;" data-i18n="qr_input_title">Wpisz tekst lub link</div>
-                    <input type="text" class="ma-input" id="qrInput" aria-labelledby="qrInputTitle" placeholder="np. https://beagleapps.pl" oninput="generateQR()">
-                    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-                        <select class="ma-select" id="qrSize" aria-label="Rozmiar kodu QR" data-i18n-aria="aria_qr_size" onchange="generateQR()">
-                            <option value="150" data-i18n="qr_small">Mały (150px)</option>
-                            <option value="200" selected data-i18n="qr_medium">Średni (200px)</option>
-                            <option value="300" data-i18n="qr_big">Duży (300px)</option>
-                        </select>
-                        <select class="ma-select" id="qrColor" aria-label="Kolor kodu QR" data-i18n-aria="aria_qr_color" onchange="generateQR()">
-                            <option value="000000" data-i18n="qr_black">Czarny</option>
-                            <option value="2456a4" data-i18n="qr_blue">Niebieski</option>
-                            <option value="10b981" data-i18n="qr_green">Zielony</option>
-                            <option value="ef4444" data-i18n="qr_red">Czerwony</option>
-                        </select>
+                    <div class="conv-tabs qr-typy" id="qrTypy">
+                        <button class="conv-tab active" data-typ="text" onclick="qrTyp('text')">🔗 <span data-i18n="qr_t_text">Link / tekst</span></button>
+                        <button class="conv-tab" data-typ="wifi" onclick="qrTyp('wifi')">📶 <span data-i18n="qr_t_wifi">Wi-Fi</span></button>
+                        <button class="conv-tab" data-typ="kontakt" onclick="qrTyp('kontakt')">👤 <span data-i18n="qr_t_kontakt">Kontakt</span></button>
+                        <button class="conv-tab" data-typ="mail" onclick="qrTyp('mail')">✉️ <span data-i18n="qr_t_mail">E-mail</span></button>
+                        <button class="conv-tab" data-typ="tel" onclick="qrTyp('tel')">📞 <span data-i18n="qr_t_tel">Telefon</span></button>
+                        <button class="conv-tab" data-typ="sms" onclick="qrTyp('sms')">💬 <span data-i18n="qr_t_sms">SMS</span></button>
                     </div>
-                    <div id="qrPreview" style="margin:24px auto;display:flex;align-items:center;justify-content:center;min-height:220px;">
-                        <div style="color:var(--text-muted);text-align:center;"><i class="fas fa-qrcode" style="font-size:3rem;display:block;margin-bottom:12px;opacity:0.3;"></i><span data-i18n="qr_hint">Wpisz tekst żeby wygenerować QR</span></div>
+                    <div class="qr-form" data-qr="text">
+                        <label class="qr-pole"><span data-i18n="qr_input_title">Wpisz tekst lub link</span><textarea class="ma-input" id="qrInput" rows="2" placeholder="https://beagleapps.pl" oninput="generateQR()"></textarea></label>
                     </div>
-                    <div style="display:flex;gap:8px;justify-content:center;">
+                    <div class="qr-form" data-qr="wifi" hidden>
+                        <label class="qr-pole"><span data-i18n="qr_ssid">Nazwa sieci</span><input type="text" class="ma-input" id="qrSsid" placeholder="" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="generateQR()"></label>
+                        <label class="qr-pole"><span data-i18n="qr_haslo">Hasło</span><input type="text" class="ma-input" id="qrHaslo" placeholder="" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="generateQR()"></label>
+                        <label class="qr-pole"><span data-i18n="qr_zab">Zabezpieczenie</span><select class="ma-select" id="qrZab" onchange="generateQR()"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass" data-i18n="qr_bez">bez hasła</option></select></label>
+                        <label class="pass-check"><input type="checkbox" id="qrUkryta" onchange="generateQR()"> <span data-i18n="qr_ukryta">Sieć ukryta</span></label>
+                    </div>
+                    <div class="qr-form" data-qr="kontakt" hidden>
+                        <label class="qr-pole"><span data-i18n="qr_imie">Imię i nazwisko</span><input type="text" class="ma-input" id="qrImie" placeholder="" autocomplete="off" oninput="generateQR()"></label>
+                        <label class="qr-pole"><span data-i18n="qr_telefon">Telefon</span><input type="tel" class="ma-input" id="qrKTel" placeholder="+48 600 000 000" autocomplete="off" oninput="generateQR()"></label>
+                        <label class="qr-pole"><span data-i18n="qr_mail">E-mail</span><input type="email" class="ma-input" id="qrKMail" placeholder="" autocomplete="off" oninput="generateQR()"></label>
+                        <label class="qr-pole"><span data-i18n="qr_firma">Firma</span><input type="text" class="ma-input" id="qrFirma" placeholder="" autocomplete="off" oninput="generateQR()"></label>
+                        <label class="qr-pole"><span data-i18n="qr_www">Strona internetowa</span><input type="url" class="ma-input" id="qrWww" placeholder="" autocomplete="off" oninput="generateQR()"></label>
+                    </div>
+                    <div class="qr-form" data-qr="mail" hidden>
+                        <label class="qr-pole"><span data-i18n="qr_mail">E-mail</span><input type="email" class="ma-input" id="qrMail" placeholder="" autocomplete="off" oninput="generateQR()"></label>
+                        <label class="qr-pole"><span data-i18n="qr_temat">Temat</span><input type="text" class="ma-input" id="qrTemat" placeholder="" autocomplete="off" oninput="generateQR()"></label>
+                        <label class="qr-pole"><span data-i18n="qr_tresc">Treść</span><textarea class="ma-input" id="qrTresc" rows="2" oninput="generateQR()"></textarea></label>
+                    </div>
+                    <div class="qr-form" data-qr="tel" hidden>
+                        <label class="qr-pole"><span data-i18n="qr_telefon">Telefon</span><input type="tel" class="ma-input" id="qrTel" placeholder="+48 600 000 000" autocomplete="off" oninput="generateQR()"></label>
+                    </div>
+                    <div class="qr-form" data-qr="sms" hidden>
+                        <label class="qr-pole"><span data-i18n="qr_telefon">Telefon</span><input type="tel" class="ma-input" id="qrSmsTel" placeholder="+48 600 000 000" autocomplete="off" oninput="generateQR()"></label>
+                        <label class="qr-pole"><span data-i18n="qr_tresc">Treść</span><textarea class="ma-input" id="qrSmsTresc" rows="2" oninput="generateQR()"></textarea></label>
+                    </div>
+                    <div class="qr-kolory" id="qrKolory">
+                        <button class="color-swatch active" data-kolor="#000000" onclick="qrKolor('#000000')" aria-label="#000000" style="background:#000000"></button>
+                        <button class="color-swatch" data-kolor="#2456a4" onclick="qrKolor('#2456a4')" aria-label="#2456a4" style="background:#2456a4"></button>
+                        <button class="color-swatch" data-kolor="#047857" onclick="qrKolor('#047857')" aria-label="#047857" style="background:#047857"></button>
+                        <button class="color-swatch" data-kolor="#b91c1c" onclick="qrKolor('#b91c1c')" aria-label="#b91c1c" style="background:#b91c1c"></button>
+                        <input type="color" id="qrColor" value="#000000" aria-label="Kolor kodu QR" data-i18n-aria="aria_qr_color" oninput="qrKolor(this.value)">
+                    </div>
+                    <div class="qr-podglad" id="qrPreview"></div>
+                    <p class="qr-info" id="qrInfo" aria-live="polite"></p>
+                    <div class="qr-akcje" id="qrAkcje">
                         <button class="ma-btn" onclick="downloadQR()"><i class="fas fa-download"></i> <span data-i18n="qr_png">Pobierz PNG</span></button>
-                        <button class="ma-copy-btn" onclick="copyQRLink(event)"><i class="fas fa-link"></i> <span data-i18n="qr_link">Kopiuj link</span></button>
+                        <button class="ma-btn ma-btn-outline" onclick="qrPobierzSvg()"><i class="fas fa-print"></i> <span data-i18n="qr_svg">SVG do druku</span></button>
+                        <button class="ma-btn ma-btn-outline" id="qrKopiujBtn" onclick="qrKopiujObraz(this)"><i class="fas fa-copy"></i> <span data-i18n="qr_kopiuj">Kopiuj obraz</span></button>
+                        <button class="ma-btn ma-btn-outline" id="qrUdostepnijBtn" onclick="qrUdostepnij()"><i class="fas fa-share-alt"></i> <span data-i18n="qr_share">Udostępnij</span></button>
                     </div>
                 </div>
             </div>
@@ -3679,7 +3728,7 @@ var i18n = {
         bmi_fill: 'Podaj wzrost i wagę',
         timer_start: 'Start', timer_pause: 'Pauza', timer_done: 'Koniec!',
         note_confirm: 'Wyczyścić notatkę?', color_none: 'Brak zapisanych',
-        qr_offline: 'Nie udało się wczytać generatora QR (brak połączenia?)',
+        
         color_palette: 'Paleta Beagle', color_saved: 'Zapisane',
         tile_calc: 'Kalkulator', tile_conv: 'Konwerter', tile_timer: 'Stoper', tile_note: 'Notatka',
         tile_color: 'Kolory', tile_qr: 'QR Kod', tile_back: 'Mini Apki',
@@ -3687,8 +3736,8 @@ var i18n = {
         meme_random: 'Losuj tekst', meme_copy: 'Kopiuj obraz', meme_copied: 'Skopiowano!', meme_need_img: 'Najpierw wybierz zdjęcie lub szablon!', meme_bad_img: 'Nie udało się otworzyć tego pliku. Wybierz zdjęcie JPG, PNG albo WebP.', meme_copy_fail: 'Nie udało się', meme_own_color: 'Własny kolor',
         meme_font_classic: 'Anton (klasyczna)', meme_font_modern: 'Inter (nowoczesna)', meme_font_fancy: 'Great Vibes (ozdobna)', meme_font_comic: 'Comic Sans',
         meme_upload_btn: 'Wgraj zdjęcie', bmi_calc: 'Oblicz BMI', conv_temp: 'Temperatura',
-        color_save: 'Zapisz kolor', qr_input_title: 'Wpisz tekst lub link', qr_medium: 'Średni (200px)',
-        qr_black: 'Czarny', qr_blue: 'Niebieski', qr_green: 'Zielony', qr_red: 'Czerwony',
+        color_save: 'Zapisz kolor', qr_input_title: 'Wpisz tekst lub link', 
+        
         game_reaction: 'Test Refleksu', game_play: 'Graj!', game_color: 'Zgadnij Kolor', game_typing: 'Szybkie Pisanie',
         miniapp_pass_tile: 'Hasła',
         music_choose: 'Wybierz utwór',
@@ -3702,10 +3751,10 @@ var i18n = {
         conv_weight: 'Waga', conv_length: 'Długość', conv_speed: 'Prędkość',
         conv_area: 'Powierzchnia', conv_volume: 'Objętość', conv_time: 'Czas', conv_data: 'Dane', conv_energy: 'Energia', conv_power: 'Moc', conv_pressure: 'Ciśnienie', conv_fuel: 'Spalanie', conv_swap: 'Zamień jednostki', conv_value_ph: 'Wpisz wartość', conv_result_ph: 'Wynik',
         timer_lap: 'Okrążenie', timer_countdown: 'Minutnik', timer_reset: 'Reset', timer_sound: 'Dźwięk na koniec', timer_again: 'Jeszcze raz', timer_mute: 'Dotknij gdziekolwiek, żeby wyciszyć.', note_chars: 'znaków', note_copy: 'Kopiuj', note_ph: 'Zacznij pisać...',
-        aria_volume: 'Głośność', aria_prev: 'Poprzedni utwór', aria_play: 'Odtwórz / pauza', aria_next: 'Następny utwór', aria_col_white: 'Biały', aria_col_black: 'Czarny', aria_col_red: 'Czerwony', aria_col_gold: 'Złoty', aria_col_green: 'Zielony', aria_col_blue: 'Błękitny', aria_conv_from: 'Wartość do przeliczenia', aria_conv_from_unit: 'Jednostka wejściowa', aria_conv_to: 'Wynik', aria_conv_to_unit: 'Jednostka wynikowa', aria_note: 'Treść notatki', aria_note_clear: 'Wyczyść notatkę', aria_color: 'Wybierz kolor', aria_copy_hex: 'Kopiuj HEX', aria_copy_rgb: 'Kopiuj RGB', aria_copy_hsl: 'Kopiuj HSL', aria_qr_size: 'Rozmiar kodu QR', aria_qr_color: 'Kolor kodu QR', aria_typing: 'Pole do przepisywania tekstu', aria_up: 'W górę', aria_down: 'W dół', aria_left: 'W lewo', aria_right: 'W prawo',
+        aria_volume: 'Głośność', aria_prev: 'Poprzedni utwór', aria_play: 'Odtwórz / pauza', aria_next: 'Następny utwór', aria_col_white: 'Biały', aria_col_black: 'Czarny', aria_col_red: 'Czerwony', aria_col_gold: 'Złoty', aria_col_green: 'Zielony', aria_col_blue: 'Błękitny', aria_conv_from: 'Wartość do przeliczenia', aria_conv_from_unit: 'Jednostka wejściowa', aria_conv_to: 'Wynik', aria_conv_to_unit: 'Jednostka wynikowa', aria_note: 'Treść notatki', aria_note_clear: 'Wyczyść notatkę', aria_color: 'Wybierz kolor', aria_copy_hex: 'Kopiuj HEX', aria_copy_rgb: 'Kopiuj RGB', aria_copy_hsl: 'Kopiuj HSL', aria_qr_color: 'Kolor kodu QR', aria_typing: 'Pole do przepisywania tekstu', aria_up: 'W górę', aria_down: 'W dół', aria_left: 'W lewo', aria_right: 'W prawo',
         color_clear: 'wyczyść',
-        qr_small: 'Mały (150px)', qr_big: 'Duży (300px)', qr_hint: 'Wpisz tekst żeby wygenerować QR',
-        qr_png: 'Pobierz PNG', qr_link: 'Kopiuj link',
+        qr_hint: 'Wypełnij pola, a kod pojawi się sam',
+        qr_png: 'Pobierz PNG', qr_t_text: 'Link / tekst', qr_t_wifi: 'Wi-Fi', qr_t_kontakt: 'Kontakt', qr_t_mail: 'E-mail', qr_t_tel: 'Telefon', qr_t_sms: 'SMS', qr_ssid: 'Nazwa sieci', qr_haslo: 'Hasło', qr_zab: 'Zabezpieczenie', qr_bez: 'bez hasła', qr_ukryta: 'Sieć ukryta', qr_imie: 'Imię i nazwisko', qr_telefon: 'Telefon', qr_mail: 'E-mail', qr_firma: 'Firma', qr_www: 'Strona internetowa', qr_temat: 'Temat', qr_tresc: 'Treść', qr_svg: 'SVG do druku', qr_kopiuj: 'Kopiuj obraz', qr_share: 'Udostępnij', qr_dlugi: 'Tekst jest za długi na kod QR. Skróć go.', qr_jasny: 'Ten kolor jest za jasny — telefon może nie odczytać kodu.', qr_kod: 'Kod QR', 
         game_score: 'Wynik', game_time: 'Czas',
         game_reaction_desc: 'Jak szybko reagujesz? Kliknij gdy zmieni się kolor!',
         game_memory_desc: 'Znajdź wszystkie pary! Trenuj pamięć.',
@@ -3778,7 +3827,7 @@ var i18n = {
         bmi_fill: 'Enter height and weight',
         timer_start: 'Start', timer_pause: 'Pause', timer_done: 'Time up!',
         note_confirm: 'Clear the note?', color_none: 'Nothing saved yet',
-        qr_offline: 'Could not load the QR generator (offline?)',
+        
         color_palette: 'Beagle palette', color_saved: 'Saved',
         tile_calc: 'Calculator', tile_conv: 'Converter', tile_timer: 'Stopwatch', tile_note: 'Notepad',
         tile_color: 'Colours', tile_qr: 'QR Code', tile_back: 'Mini Apps',
@@ -3786,8 +3835,8 @@ var i18n = {
         meme_random: 'Random text', meme_copy: 'Copy image', meme_copied: 'Copied!', meme_need_img: 'Pick a photo or a template first!', meme_bad_img: 'This file could not be opened. Choose a JPG, PNG or WebP photo.', meme_copy_fail: 'Copy failed', meme_own_color: 'Custom colour',
         meme_font_classic: 'Anton (classic)', meme_font_modern: 'Inter (modern)', meme_font_fancy: 'Great Vibes (fancy)', meme_font_comic: 'Comic Sans',
         meme_upload_btn: 'Upload image', bmi_calc: 'Calculate BMI', conv_temp: 'Temperature',
-        color_save: 'Save colour', qr_input_title: 'Enter text or a link', qr_medium: 'Medium (200px)',
-        qr_black: 'Black', qr_blue: 'Blue', qr_green: 'Green', qr_red: 'Red',
+        color_save: 'Save colour', qr_input_title: 'Enter text or a link', 
+        
         game_reaction: 'Reaction Test', game_play: 'Play!', game_color: 'Guess the Colour', game_typing: 'Speed Typing',
         miniapp_pass_tile: 'Passwords',
         music_choose: 'Pick a track',
@@ -3801,10 +3850,10 @@ var i18n = {
         conv_weight: 'Weight', conv_length: 'Length', conv_speed: 'Speed',
         conv_area: 'Area', conv_volume: 'Volume', conv_time: 'Time', conv_data: 'Data', conv_energy: 'Energy', conv_power: 'Power', conv_pressure: 'Pressure', conv_fuel: 'Fuel use', conv_swap: 'Swap units', conv_value_ph: 'Enter a value', conv_result_ph: 'Result',
         timer_lap: 'Lap', timer_countdown: 'Timer', timer_reset: 'Reset', timer_sound: 'Sound at the end', timer_again: 'Again', timer_mute: 'Tap anywhere to mute.', note_chars: 'characters', note_copy: 'Copy', note_ph: 'Start typing...',
-        aria_volume: 'Volume', aria_prev: 'Previous track', aria_play: 'Play / pause', aria_next: 'Next track', aria_col_white: 'White', aria_col_black: 'Black', aria_col_red: 'Red', aria_col_gold: 'Gold', aria_col_green: 'Green', aria_col_blue: 'Sky blue', aria_conv_from: 'Value to convert', aria_conv_from_unit: 'Input unit', aria_conv_to: 'Result', aria_conv_to_unit: 'Output unit', aria_note: 'Note text', aria_note_clear: 'Clear note', aria_color: 'Pick a colour', aria_copy_hex: 'Copy HEX', aria_copy_rgb: 'Copy RGB', aria_copy_hsl: 'Copy HSL', aria_qr_size: 'QR code size', aria_qr_color: 'QR code colour', aria_typing: 'Typing field', aria_up: 'Up', aria_down: 'Down', aria_left: 'Left', aria_right: 'Right',
+        aria_volume: 'Volume', aria_prev: 'Previous track', aria_play: 'Play / pause', aria_next: 'Next track', aria_col_white: 'White', aria_col_black: 'Black', aria_col_red: 'Red', aria_col_gold: 'Gold', aria_col_green: 'Green', aria_col_blue: 'Sky blue', aria_conv_from: 'Value to convert', aria_conv_from_unit: 'Input unit', aria_conv_to: 'Result', aria_conv_to_unit: 'Output unit', aria_note: 'Note text', aria_note_clear: 'Clear note', aria_color: 'Pick a colour', aria_copy_hex: 'Copy HEX', aria_copy_rgb: 'Copy RGB', aria_copy_hsl: 'Copy HSL', aria_qr_color: 'QR code colour', aria_typing: 'Typing field', aria_up: 'Up', aria_down: 'Down', aria_left: 'Left', aria_right: 'Right',
         color_clear: 'clear',
-        qr_small: 'Small (150px)', qr_big: 'Large (300px)', qr_hint: 'Type something to generate a QR code',
-        qr_png: 'Download PNG', qr_link: 'Copy link',
+        qr_hint: 'Fill in the fields and the code appears',
+        qr_png: 'Download PNG', qr_t_text: 'Link / text', qr_t_wifi: 'Wi-Fi', qr_t_kontakt: 'Contact', qr_t_mail: 'E-mail', qr_t_tel: 'Phone', qr_t_sms: 'SMS', qr_ssid: 'Network name', qr_haslo: 'Password', qr_zab: 'Security', qr_bez: 'no password', qr_ukryta: 'Hidden network', qr_imie: 'Full name', qr_telefon: 'Phone', qr_mail: 'E-mail', qr_firma: 'Company', qr_www: 'Website', qr_temat: 'Subject', qr_tresc: 'Message', qr_svg: 'SVG for print', qr_kopiuj: 'Copy image', qr_share: 'Share', qr_dlugi: 'The text is too long for a QR code. Shorten it.', qr_jasny: 'This colour is too light — phones may not read the code.', qr_kod: 'QR code', 
         game_score: 'Score', game_time: 'Time',
         game_reaction_desc: 'How fast are your reflexes? Click when the colour changes!',
         game_memory_desc: 'Find all the pairs and train your memory.',
@@ -3877,7 +3926,7 @@ var i18n = {
         bmi_fill: 'Größe und Gewicht eingeben',
         timer_start: 'Start', timer_pause: 'Pause', timer_done: 'Zeit um!',
         note_confirm: 'Notiz löschen?', color_none: 'Nichts gespeichert',
-        qr_offline: 'QR-Generator konnte nicht geladen werden (offline?)',
+        
         color_palette: 'Beagle-Palette', color_saved: 'Gespeichert',
         tile_calc: 'Rechner', tile_conv: 'Umrechner', tile_timer: 'Stoppuhr', tile_note: 'Notiz',
         tile_color: 'Farben', tile_qr: 'QR-Code', tile_back: 'Mini-Apps',
@@ -3885,8 +3934,8 @@ var i18n = {
         meme_random: 'Zufallstext', meme_copy: 'Bild kopieren', meme_copied: 'Kopiert!', meme_need_img: 'Wähle zuerst ein Foto oder eine Vorlage!', meme_bad_img: 'Diese Datei lässt sich nicht öffnen. Wähle ein Foto als JPG, PNG oder WebP.', meme_copy_fail: 'Fehlgeschlagen', meme_own_color: 'Eigene Farbe',
         meme_font_classic: 'Anton (klassisch)', meme_font_modern: 'Inter (modern)', meme_font_fancy: 'Great Vibes (verspielt)', meme_font_comic: 'Comic Sans',
         meme_upload_btn: 'Bild hochladen', bmi_calc: 'BMI berechnen', conv_temp: 'Temperatur',
-        color_save: 'Farbe speichern', qr_input_title: 'Text oder Link eingeben', qr_medium: 'Mittel (200px)',
-        qr_black: 'Schwarz', qr_blue: 'Blau', qr_green: 'Grün', qr_red: 'Rot',
+        color_save: 'Farbe speichern', qr_input_title: 'Text oder Link eingeben', 
+        
         game_reaction: 'Reaktionstest', game_play: 'Spielen!', game_color: 'Farbe raten', game_typing: 'Schnellschreiben',
         miniapp_pass_tile: 'Passwörter',
         music_choose: 'Titel wählen',
@@ -3900,10 +3949,10 @@ var i18n = {
         conv_weight: 'Gewicht', conv_length: 'Länge', conv_speed: 'Tempo',
         conv_area: 'Fläche', conv_volume: 'Volumen', conv_time: 'Zeit', conv_data: 'Daten', conv_energy: 'Energie', conv_power: 'Leistung', conv_pressure: 'Druck', conv_fuel: 'Verbrauch', conv_swap: 'Einheiten tauschen', conv_value_ph: 'Wert eingeben', conv_result_ph: 'Ergebnis',
         timer_lap: 'Runde', timer_countdown: 'Timer', timer_reset: 'Zurücksetzen', timer_sound: 'Ton am Ende', timer_again: 'Nochmal', timer_mute: 'Zum Stummschalten irgendwo tippen.', note_chars: 'Zeichen', note_copy: 'Kopieren', note_ph: 'Schreib los...',
-        aria_volume: 'Lautstärke', aria_prev: 'Vorheriger Titel', aria_play: 'Abspielen / Pause', aria_next: 'Nächster Titel', aria_col_white: 'Weiß', aria_col_black: 'Schwarz', aria_col_red: 'Rot', aria_col_gold: 'Gold', aria_col_green: 'Grün', aria_col_blue: 'Himmelblau', aria_conv_from: 'Umzurechnender Wert', aria_conv_from_unit: 'Ausgangseinheit', aria_conv_to: 'Ergebnis', aria_conv_to_unit: 'Zieleinheit', aria_note: 'Notiztext', aria_note_clear: 'Notiz löschen', aria_color: 'Farbe wählen', aria_copy_hex: 'HEX kopieren', aria_copy_rgb: 'RGB kopieren', aria_copy_hsl: 'HSL kopieren', aria_qr_size: 'QR-Code-Größe', aria_qr_color: 'QR-Code-Farbe', aria_typing: 'Tippfeld', aria_up: 'Hoch', aria_down: 'Runter', aria_left: 'Links', aria_right: 'Rechts',
+        aria_volume: 'Lautstärke', aria_prev: 'Vorheriger Titel', aria_play: 'Abspielen / Pause', aria_next: 'Nächster Titel', aria_col_white: 'Weiß', aria_col_black: 'Schwarz', aria_col_red: 'Rot', aria_col_gold: 'Gold', aria_col_green: 'Grün', aria_col_blue: 'Himmelblau', aria_conv_from: 'Umzurechnender Wert', aria_conv_from_unit: 'Ausgangseinheit', aria_conv_to: 'Ergebnis', aria_conv_to_unit: 'Zieleinheit', aria_note: 'Notiztext', aria_note_clear: 'Notiz löschen', aria_color: 'Farbe wählen', aria_copy_hex: 'HEX kopieren', aria_copy_rgb: 'RGB kopieren', aria_copy_hsl: 'HSL kopieren', aria_qr_color: 'QR-Code-Farbe', aria_typing: 'Tippfeld', aria_up: 'Hoch', aria_down: 'Runter', aria_left: 'Links', aria_right: 'Rechts',
         color_clear: 'leeren',
-        qr_small: 'Klein (150px)', qr_big: 'Groß (300px)', qr_hint: 'Text eingeben, um einen QR-Code zu erzeugen',
-        qr_png: 'PNG herunterladen', qr_link: 'Link kopieren',
+        qr_hint: 'Felder ausfüllen, der Code erscheint von selbst',
+        qr_png: 'PNG herunterladen', qr_t_text: 'Link / Text', qr_t_wifi: 'WLAN', qr_t_kontakt: 'Kontakt', qr_t_mail: 'E-Mail', qr_t_tel: 'Telefon', qr_t_sms: 'SMS', qr_ssid: 'Netzwerkname', qr_haslo: 'Passwort', qr_zab: 'Sicherheit', qr_bez: 'ohne Passwort', qr_ukryta: 'Verstecktes Netzwerk', qr_imie: 'Vor- und Nachname', qr_telefon: 'Telefon', qr_mail: 'E-Mail', qr_firma: 'Firma', qr_www: 'Webseite', qr_temat: 'Betreff', qr_tresc: 'Nachricht', qr_svg: 'SVG zum Drucken', qr_kopiuj: 'Bild kopieren', qr_share: 'Teilen', qr_dlugi: 'Der Text ist zu lang für einen QR-Code. Bitte kürzen.', qr_jasny: 'Diese Farbe ist zu hell — Handys können den Code evtl. nicht lesen.', qr_kod: 'QR-Code', 
         game_score: 'Punkte', game_time: 'Zeit',
         game_reaction_desc: 'Wie schnell reagierst du? Klick, sobald die Farbe wechselt!',
         game_memory_desc: 'Finde alle Paare und trainiere dein Gedächtnis.',
@@ -3991,7 +4040,7 @@ function switchLang(lang) {
         if (t[key] !== undefined) el.innerHTML = t[key];
     });
 
-    convJezyk();
+    convJezyk(); generateQR();
     calcPokaz(); calcHistRysuj(); // przecinek albo kropka zależy od języka
 
     // Podpowiedzi w polach formularza — osobno, bo to atrybut, nie treść
@@ -5805,67 +5854,283 @@ function clearSavedColors() {
 
 /* --- KOD QR --- */
 
-var qrGotowe = null;
+/* Własny koder QR (ISO/IEC 18004, tryb bajtowy, UTF-8) — bez zewnętrznej biblioteki,
+   więc działa bez internetu. Sprawdzony czytnikiem ZXing we wszystkich 40 wersjach
+   i 4 poziomach korekcji. Zwraca tablicę wierszy z true/false albo null, gdy tekst jest za długi. */
+var QR_KOREKCJA = [ // [bity formatu, słowa korekcji na blok, liczba bloków] dla L, M, Q, H; indeks = wersja − 1
+    [1, [7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+        [1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25]],
+    [0, [10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+        [1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49]],
+    [3, [13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+        [1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68]],
+    [2, [17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+        [1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]]
+];
 
-function qrZaladuj() {
-    // biblioteka doczytywana dopiero przy pierwszym użyciu — kod powstaje
-    // lokalnie w przeglądarce, więc wpisany tekst nigdzie nie wychodzi
-    if (qrGotowe) return qrGotowe;
-    qrGotowe = new Promise(function (ok, blad) {
-        if (window.QRCode) return ok();
-        var s = document.createElement('script');
-        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
-        s.onload = function () { ok(); };
-        s.onerror = function () { qrGotowe = null; blad(); };
-        document.head.appendChild(s);
+function qrKoduj(tekst, wymusWersje, wymusPoziom) {
+    var bajty = Array.from(new TextEncoder().encode(tekst));
+
+    function surowe(v) { // ile modułów zostaje na dane i korekcję
+        var n = (16 * v + 128) * v + 64;
+        if (v >= 2) { var a = Math.floor(v / 7) + 2; n -= (25 * a - 10) * a - 55; if (v >= 7) n -= 36; }
+        return n;
+    }
+    function pojemnosc(v, p) { return Math.floor(surowe(v) / 8) - QR_KOREKCJA[p][1][v - 1] * QR_KOREKCJA[p][2][v - 1]; }
+    function miesci(v, p) { return 4 + (v < 10 ? 8 : 16) + bajty.length * 8 <= pojemnosc(v, p) * 8; }
+
+    // najmniejszy rozmiar przy korekcji M (L dopiero dla bardzo długich), potem najmocniejsza korekcja, która się w nim mieści
+    var wersja = 0, poziom = 1, v, p;
+    for (p = 1; p >= 0 && !wersja; p--) for (v = 1; v <= 40; v++) if (miesci(v, p)) { wersja = v; poziom = p; break; }
+    if (wymusWersje) { wersja = wymusWersje; poziom = wymusPoziom; if (!miesci(wersja, poziom)) return null; }
+    if (!wersja) return null;
+    if (!wymusWersje) while (poziom < 3 && miesci(wersja, poziom + 1)) poziom++;
+
+    // strumień bitów: tryb, długość, dane, zakończenie, wypełnienie
+    var bity = [];
+    function dopisz(w, ile) { for (var i = ile - 1; i >= 0; i--) bity.push((w >>> i) & 1); }
+    dopisz(4, 4); dopisz(bajty.length, wersja < 10 ? 8 : 16);
+    bajty.forEach(function (b) { dopisz(b, 8); });
+    var poj = pojemnosc(wersja, poziom) * 8;
+    dopisz(0, Math.min(4, poj - bity.length));
+    dopisz(0, (8 - bity.length % 8) % 8);
+    for (var wyp = 0xEC; bity.length < poj; wyp ^= 0xEC ^ 0x11) dopisz(wyp, 8);
+    var dane = [];
+    for (var i = 0; i < bity.length; i += 8) dane.push(parseInt(bity.slice(i, i + 8).join(''), 2));
+
+    // korekcja Reeda–Solomona w GF(256)
+    function mnoz(x, y) { var z = 0; for (var i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; }
+    var ileKor = QR_KOREKCJA[poziom][1][wersja - 1], ileBl = QR_KOREKCJA[poziom][2][wersja - 1];
+    var dzielnik = Array(ileKor).fill(0), korzen = 1;
+    dzielnik[ileKor - 1] = 1;
+    for (i = 0; i < ileKor; i++) {
+        for (var j = 0; j < ileKor; j++) dzielnik[j] = mnoz(dzielnik[j], korzen) ^ (dzielnik[j + 1] || 0);
+        korzen = mnoz(korzen, 2);
+    }
+    function reszta(d) {
+        var r = Array(ileKor).fill(0);
+        d.forEach(function (b) {
+            var f = b ^ r.shift(); r.push(0);
+            dzielnik.forEach(function (c, i) { r[i] ^= mnoz(c, f); });
+        });
+        return r;
+    }
+    var slowa = Math.floor(surowe(wersja) / 8), krotkich = ileBl - slowa % ileBl, dlKrotki = Math.floor(slowa / ileBl);
+    var bloki = [], poz = 0;
+    for (i = 0; i < ileBl; i++) {
+        var ile = dlKrotki - ileKor + (i < krotkich ? 0 : 1), kaw = dane.slice(poz, poz + ile);
+        poz += ile;
+        bloki.push({ d: kaw, k: reszta(kaw) });
+    }
+    var ciag = [];
+    for (i = 0; i <= dlKrotki - ileKor; i++) bloki.forEach(function (b) { if (i < b.d.length) ciag.push(b.d[i]); });
+    for (i = 0; i < ileKor; i++) bloki.forEach(function (b) { ciag.push(b.k[i]); });
+
+    // stałe wzory
+    var n = wersja * 4 + 17;
+    var m = Array.from({ length: n }, function () { return Array(n).fill(false); });
+    var staly = Array.from({ length: n }, function () { return Array(n).fill(false); });
+    function stawiaj(x, y, c) { m[y][x] = !!c; staly[y][x] = true; }
+    for (i = 0; i < n; i++) { stawiaj(6, i, i % 2 === 0); stawiaj(i, 6, i % 2 === 0); }
+    [[3, 3], [n - 4, 3], [3, n - 4]].forEach(function (s) {
+        for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+            var o = Math.max(Math.abs(dx), Math.abs(dy)), x = s[0] + dx, y = s[1] + dy;
+            if (x >= 0 && x < n && y >= 0 && y < n) stawiaj(x, y, o !== 2 && o !== 4);
+        }
     });
-    return qrGotowe;
+    var srodki = [];
+    if (wersja > 1) {
+        var ilu = Math.floor(wersja / 7) + 2, krok = wersja === 32 ? 26 : Math.ceil((wersja * 4 + 4) / (ilu * 2 - 2)) * 2;
+        for (i = 0; i < ilu - 1; i++) srodki.unshift(n - 7 - i * krok);
+        srodki.unshift(6);
+    }
+    srodki.forEach(function (cx, a) {
+        srodki.forEach(function (cy, b) {
+            var ost = srodki.length - 1;
+            if ((a === 0 && b === 0) || (a === 0 && b === ost) || (a === ost && b === 0)) return;
+            for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) stawiaj(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+        });
+    });
+    function format(maska) {
+        var d = QR_KOREKCJA[poziom][0] << 3 | maska, r = d, i;
+        for (i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+        var b = (d << 10 | r) ^ 0x5412;
+        function bit(k) { return (b >>> k) & 1; }
+        for (i = 0; i <= 5; i++) stawiaj(8, i, bit(i));
+        stawiaj(8, 7, bit(6)); stawiaj(8, 8, bit(7)); stawiaj(7, 8, bit(8));
+        for (i = 9; i < 15; i++) stawiaj(14 - i, 8, bit(i));
+        for (i = 0; i < 8; i++) stawiaj(n - 1 - i, 8, bit(i));
+        for (i = 8; i < 15; i++) stawiaj(8, n - 15 + i, bit(i));
+        stawiaj(8, n - 8, 1);
+    }
+    format(0); // na razie tylko rezerwuje miejsce
+    if (wersja >= 7) {
+        var r = wersja;
+        for (i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+        var bw = wersja << 12 | r;
+        for (i = 0; i < 18; i++) {
+            var a = n - 11 + i % 3, b = Math.floor(i / 3);
+            stawiaj(a, b, (bw >>> i) & 1); stawiaj(b, a, (bw >>> i) & 1);
+        }
+    }
+
+    // dane zygzakiem od prawego dolnego rogu
+    var k = 0;
+    for (var prawa = n - 1; prawa >= 1; prawa -= 2) {
+        if (prawa === 6) prawa = 5;
+        for (var pion = 0; pion < n; pion++) for (j = 0; j < 2; j++) {
+            var x = prawa - j, y = ((prawa + 1) & 2) === 0 ? n - 1 - pion : pion;
+            if (!staly[y][x] && k < ciag.length * 8) { m[y][x] = ((ciag[k >>> 3] >>> (7 - (k & 7))) & 1) === 1; k++; }
+        }
+    }
+
+    // maska, przy której obraz najłatwiej odczytać
+    var MASKI = [
+        function (x, y) { return (x + y) % 2; }, function (x, y) { return y % 2; }, function (x) { return x % 3; }, function (x, y) { return (x + y) % 3; },
+        function (x, y) { return (Math.floor(x / 3) + Math.floor(y / 2)) % 2; }, function (x, y) { return x * y % 2 + x * y % 3; },
+        function (x, y) { return (x * y % 2 + x * y % 3) % 2; }, function (x, y) { return ((x + y) % 2 + x * y % 3) % 2; }
+    ];
+    function maskuj(nr) { for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (!staly[y][x] && MASKI[nr](x, y) === 0) m[y][x] = !m[y][x]; }
+    function kara() {
+        var w = 0, ciemne = 0, x, y;
+        function linia(t) {
+            var s = t.replace(/0{5,}|1{5,}/g, function (c) { w += c.length - 2; return c; });
+            for (var i = 0; i + 11 <= s.length; i++) { var f = s.substr(i, 11); if (f === '10111010000' || f === '00001011101') w += 40; }
+        }
+        for (y = 0; y < n; y++) {
+            var a = '', b = '';
+            for (x = 0; x < n; x++) {
+                a += m[y][x] ? 1 : 0; b += m[x][y] ? 1 : 0;
+                if (m[y][x]) ciemne++;
+                if (x && y && m[y][x] === m[y][x - 1] && m[y][x] === m[y - 1][x] && m[y][x] === m[y - 1][x - 1]) w += 3;
+            }
+            linia(a); linia(b);
+        }
+        return w + Math.floor(Math.abs(ciemne * 20 - n * n * 10) / (n * n)) * 10;
+    }
+    var naj = 0, min = Infinity;
+    for (i = 0; i < 8; i++) { maskuj(i); format(i); var w = kara(); if (w < min) { min = w; naj = i; } maskuj(i); }
+    maskuj(naj); format(naj);
+    return m;
+}
+
+var qrRodzaj = 'text', qrModuly = null;
+
+function qrTyp(typ) {
+    qrRodzaj = typ;
+    document.querySelectorAll('#qrTypy .conv-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.typ === typ); });
+    document.querySelectorAll('#miniapp-qr .qr-form').forEach(function (g) { g.hidden = g.dataset.qr !== typ; });
+    generateQR();
+}
+
+function qrKolor(k) {
+    document.getElementById('qrColor').value = k;
+    document.querySelectorAll('#qrKolory .color-swatch').forEach(function (b) { b.classList.toggle('active', b.dataset.kolor === k.toLowerCase()); });
+    generateQR();
+}
+
+// Treść kodu w zapisie, który rozumieją aparaty w telefonach; '' = brakuje danych
+function qrTresc() {
+    function v(id) { return document.getElementById(id).value.trim(); }
+    function tel(id) { return v(id).replace(/[^\d+*#]/g, ''); }
+    function link(t) { return /^(?!.*@)([a-z0-9-]+\.)+[a-z]{2,}([/?#:]\S*)?$/i.test(t) ? 'https://' + t : t; } // bez https telefon pokaże zwykły tekst
+    if (qrRodzaj === 'wifi') {
+        var esc = function (t) { return t.replace(/([\;,:"])/g, '\\$1'); };
+        // spacja na brzegu może być częścią nazwy albo hasła, więc tu bez trim
+        var ssid = document.getElementById('qrSsid').value, haslo = document.getElementById('qrHaslo').value, zab = v('qrZab');
+        if (!ssid || (zab !== 'nopass' && !haslo)) return '';
+        return 'WIFI:T:' + zab + ';S:' + esc(ssid) + ';' + (zab === 'nopass' ? '' : 'P:' + esc(haslo) + ';') + (document.getElementById('qrUkryta').checked ? 'H:true;' : '') + ';';
+    }
+    if (qrRodzaj === 'kontakt') {
+        var e = function (t) { return t.replace(/([\;,])/g, '\\$1'); };
+        var imie = v('qrImie'), firma = v('qrFirma');
+        if (!imie && !firma) return '';
+        var cz = imie.split(/\s+/), nazw = cz.length > 1 ? cz.pop() : '';
+        return ['BEGIN:VCARD', 'VERSION:3.0', 'N:' + e(nazw) + ';' + e(cz.join(' ')) + ';;;', 'FN:' + e(imie || firma)]
+            .concat(firma ? 'ORG:' + e(firma) : [], tel('qrKTel') ? 'TEL:' + tel('qrKTel') : [], v('qrKMail') ? 'EMAIL:' + v('qrKMail') : [], v('qrWww') ? 'URL:' + link(v('qrWww')) : [], 'END:VCARD').join('\r\n');
+    }
+    if (qrRodzaj === 'mail') {
+        if (!v('qrMail')) return '';
+        var par = [v('qrTemat') && 'subject=' + encodeURIComponent(v('qrTemat')), v('qrTresc') && 'body=' + encodeURIComponent(v('qrTresc').replace(/\n/g, '\r\n'))].filter(Boolean);
+        return 'mailto:' + v('qrMail') + (par.length ? '?' + par.join('&') : '');
+    }
+    if (qrRodzaj === 'tel') return tel('qrTel') ? 'tel:' + tel('qrTel') : '';
+    if (qrRodzaj === 'sms') return tel('qrSmsTel') ? 'SMSTO:' + tel('qrSmsTel') + ':' + v('qrSmsTresc') : '';
+    return link(v('qrInput'));
+}
+
+// Biały margines 4 modułów jest częścią standardu — bez niego kod na ciemnym tle bywa nieczytelny
+function qrPlotno() {
+    var n = qrModuly.length + 8, sk = Math.max(4, Math.ceil(1024 / n)), c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = c.height = n * sk;
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = document.getElementById('qrColor').value;
+    qrModuly.forEach(function (w, i) { w.forEach(function (p, j) { if (p) x.fillRect((j + 4) * sk, (i + 4) * sk, sk, sk); }); });
+    return c;
 }
 
 function generateQR() {
-    var tekst = document.getElementById('qrInput').value.trim();
-    var podglad = document.getElementById('qrPreview');
-    if (!tekst) {
-        podglad.innerHTML = '<div style="color:var(--text-muted);text-align:center;">' +
-            '<i class="fas fa-qrcode" style="font-size:3rem;display:block;margin-bottom:12px;opacity:0.3;"></i>' +
-            T('qr_hint', 'Wpisz tekst żeby wygenerować QR') + '</div>';
-        return;
+    var podglad = document.getElementById('qrPreview'), info = document.getElementById('qrInfo');
+    if (!podglad || typeof QR_KOREKCJA === 'undefined') return;
+    document.getElementById('qrHaslo').parentNode.hidden = document.getElementById('qrZab').value === 'nopass';
+    var tresc = qrTresc(), uwaga = '';
+    qrModuly = tresc ? qrKoduj(tresc) : null;
+    podglad.textContent = '';
+    if (qrModuly) {
+        var c = qrPlotno();
+        c.setAttribute('role', 'img');
+        c.setAttribute('aria-label', T('qr_kod', 'Kod QR'));
+        podglad.appendChild(c);
+        var k = hexNaRgb(document.getElementById('qrColor').value);
+        var jasnosc = [k.r, k.g, k.b].map(function (w) { w /= 255; return w <= 0.04045 ? w / 12.92 : Math.pow((w + 0.055) / 1.055, 2.4); });
+        if (1.05 / (0.2126 * jasnosc[0] + 0.7152 * jasnosc[1] + 0.0722 * jasnosc[2] + 0.05) < 3) uwaga = T('qr_jasny', 'Ten kolor jest za jasny — telefon może nie odczytać kodu.');
+    } else {
+        podglad.innerHTML = '<div class="qr-pusto"><i class="fas fa-qrcode"></i>' + T('qr_hint', 'Wypełnij pola, a kod pojawi się sam') + '</div>';
+        if (tresc) uwaga = T('qr_dlugi', 'Tekst jest za długi na kod QR. Skróć go.');
     }
-    qrZaladuj().then(function () {
-        var rozmiar = parseInt(document.getElementById('qrSize').value, 10) || 200;
-        var kolor = '#' + document.getElementById('qrColor').value;
-        podglad.innerHTML = '';
-        var box = document.createElement('div');
-        podglad.appendChild(box);
-        new QRCode(box, {
-            text: tekst,
-            width: rozmiar,
-            height: rozmiar,
-            colorDark: kolor,
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.M
-        });
-    }, function () {
-        podglad.innerHTML = '<div style="color:#ef4444;text-align:center;">' +
-            T('qr_offline', 'Nie udało się wczytać generatora QR (brak połączenia?)') + '</div>';
-    });
+    info.textContent = uwaga || (qrModuly && qrRodzaj === 'text' && /^https?:/.test(tresc) ? tresc : '');
+    info.className = 'qr-info' + (uwaga ? ' uwaga' : '');
+    document.querySelectorAll('#qrAkcje button').forEach(function (b) { b.disabled = !qrModuly; });
+}
+
+function qrZapisz(blob, nazwa) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nazwa;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
 }
 
 function downloadQR() {
-    var plotno = document.querySelector('#qrPreview canvas');
-    var obraz = document.querySelector('#qrPreview img');
-    var dane = plotno ? plotno.toDataURL('image/png') : (obraz ? obraz.src : null);
-    if (!dane) return;
-    var a = document.createElement('a');
-    a.href = dane;
-    a.download = 'qr.png';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    if (qrModuly) qrPlotno().toBlob(function (b) { qrZapisz(b, 'kod-qr.png'); }, 'image/png');
 }
 
-function copyQRLink(ev) {
-    var t = document.getElementById('qrInput').value.trim();
-    if (!t) return;
-    maSkopiuj(t, ev && ev.target ? ev.target.closest('button') : null);
+function qrSvg() {
+    var n = qrModuly.length + 8, d = '';
+    // sąsiednie moduły w wierszu jako jeden prostokąt: mniejszy plik i brak szpar w druku
+    qrModuly.forEach(function (w, y) {
+        for (var x = 0; x < w.length; x++) if (w[x]) { var od = x; while (w[x + 1]) x++; d += 'M' + (od + 4) + ' ' + (y + 4) + 'h' + (x - od + 1) + 'v1h-' + (x - od + 1) + 'z'; }
+    });
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + ' ' + n + '" width="1024" height="1024" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h' + n + 'v' + n + 'H0z"/><path fill="' + document.getElementById('qrColor').value + '" d="' + d + '"/></svg>';
+}
+function qrPobierzSvg() { if (qrModuly) qrZapisz(new Blob([qrSvg()], { type: 'image/svg+xml' }), 'kod-qr.svg'); }
+
+function qrKopiujObraz(btn) {
+    if (!qrModuly) return;
+    var l = btn.querySelector('span');
+    function pokaz(t) { l.textContent = t; setTimeout(function () { l.textContent = T('qr_kopiuj', 'Kopiuj obraz'); }, 1600); }
+    // obietnica w ClipboardItem: Safari wymaga zapisu od razu w reakcji na dotyk
+    try {
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise(function (ok) { qrPlotno().toBlob(ok, 'image/png'); }) })])
+            .then(function () { pokaz(T('copied', 'Skopiowano!')); }, function () { pokaz(T('meme_copy_fail', 'Nie udało się')); });
+    } catch (e) { pokaz(T('meme_copy_fail', 'Nie udało się')); }
+}
+
+function qrUdostepnij() {
+    if (!qrModuly) return;
+    qrPlotno().toBlob(function (b) {
+        navigator.share({ files: [new File([b], 'kod-qr.png', { type: 'image/png' })] }).catch(function () {});
+    }, 'image/png');
 }
 
 /* --- start --- */
@@ -5889,6 +6154,13 @@ function copyQRLink(ev) {
         }
         calcPokaz();
         calcHistRysuj();
+        if (document.getElementById('qrPreview')) {
+            document.getElementById('qrKopiujBtn').hidden = !(navigator.clipboard && window.ClipboardItem);
+            var moze = false;
+            try { moze = !!navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.png', { type: 'image/png' })] }); } catch (e) {}
+            document.getElementById('qrUdostepnijBtn').hidden = !moze;
+            generateQR();
+        }
         if (document.getElementById('cdSet')) {
             try {
                 var min = JSON.parse(localStorage.getItem(CD_KLUCZ));
