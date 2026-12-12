@@ -1011,6 +1011,7 @@ img { max-width: 100%; display: block; }
     gap: 20px;
 }
 
+@media (max-width: 360px) { .footer-content > * { min-width: 0; max-width: 100%; flex-wrap: wrap; } }
 .footer-brand {
     display: flex;
     align-items: center;
@@ -1652,26 +1653,16 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 .ma-copy-btn:hover { border-color: var(--primary); color: var(--primary-light); }
 
 /* ── kalkulator ── */
-.calc-display {
-    background: var(--bg-surface);
-    border-radius: 12px;
-    padding: 18px 16px 8px;
-    font-size: 2.3rem;
-    font-weight: 700;
-    text-align: right;
-    overflow-x: auto;
-    white-space: nowrap;
-}
-.calc-history {
-    min-height: 20px;
-    padding: 0 16px 12px;
-    background: var(--bg-surface);
-    border-radius: 0 0 12px 12px;
-    margin-bottom: 14px;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    text-align: right;
-}
+.calc-ekran { position: relative; background: var(--bg-surface); border-radius: 12px; padding: 12px 16px 10px; margin-bottom: 14px; text-align: right; }
+.calc-history { min-height: 22px; padding-left: 48px; font-size: 0.9rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.calc-display { min-height: 54px; line-height: 54px; font-size: 2.3rem; font-weight: 700; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+.calc-kopiuj { position: absolute; top: 6px; left: 6px; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--text-muted); font-size: 1rem; cursor: pointer; transition: var(--transition); }
+.calc-kopiuj:hover { color: var(--text-primary); }
+.calc-hist-naglowek { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 14px; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+.calc-hist { max-height: 230px; overflow-y: auto; }
+.calc-hist button { display: block; width: 100%; min-height: 44px; padding: 8px 6px; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text-muted); font: inherit; font-size: 0.85rem; text-align: right; overflow-wrap: anywhere; cursor: pointer; transition: var(--transition); }
+.calc-hist button:hover { background: var(--bg-card-hover); }
+.calc-hist strong { color: var(--text-primary); font-size: 1rem; white-space: nowrap; }
 .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .calc-btn {
     min-height: 56px;
@@ -2547,8 +2538,11 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
             <!-- CALCULATOR -->
             <div class="mini-app" id="miniapp-calc">
                 <div class="ma-card">
-                    <div class="calc-display" id="calcDisplay">0</div>
-                    <div class="calc-history" id="calcHistory"></div>
+                    <div class="calc-ekran">
+                        <button class="calc-kopiuj" onclick="calcKopiuj(this)" aria-label="Kopiuj wynik" data-i18n-aria="aria_calc_copy"><i class="fas fa-copy"></i></button>
+                        <div class="calc-history" id="calcHistory"></div>
+                        <div class="calc-display" id="calcDisplay" aria-live="polite">0</div>
+                    </div>
                     <div class="calc-grid">
                         <button class="calc-btn calc-span2" onclick="calcInput('AC')">AC</button>
                         <button class="calc-btn" onclick="calcInput('+/-')">+/-</button>
@@ -2566,9 +2560,13 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
                         <button class="calc-btn" onclick="calcInput('3')">3</button>
                         <button class="calc-btn calc-op" onclick="calcInput('+')">+</button>
                         <button class="calc-btn" onclick="calcInput('%')">%</button>
-                        <button class="calc-btn" onclick="calcInput('.')">.</button>
-                        <button class="calc-btn" onclick="calcInput('⌫')">⌫</button>
+                        <button class="calc-btn" id="calcPrzecinek" onclick="calcInput('.')">,</button>
+                        <button class="calc-btn" onclick="calcInput('⌫')" aria-label="Usuń ostatni znak" data-i18n-aria="aria_calc_back">⌫</button>
                         <button class="calc-btn calc-eq" onclick="calcInput('=')">=</button>
+                    </div>
+                    <div id="calcHistBox" hidden>
+                        <div class="calc-hist-naglowek"><span data-i18n="calc_hist">Ostatnie działania</span><button class="ma-btn-link" onclick="calcHistWyczysc()"><span data-i18n="color_clear">wyczyść</span></button></div>
+                        <div class="calc-hist" id="calcHist"></div>
                     </div>
                 </div>
             </div>
@@ -3653,7 +3651,7 @@ revealOnScroll();
 var currentLang = 'pl';
 var i18n = {
     pl: {
-        copied: 'Skopiowano!', calc_error: 'Nie dzielimy przez zero',
+        copied: 'Skopiowano!', calc_error: 'Nie dzielimy przez zero', calc_hist: 'Ostatnie działania', aria_calc_copy: 'Kopiuj wynik', aria_calc_back: 'Usuń ostatni znak',
         pass_pick_set: 'Zaznacz przynajmniej jeden rodzaj znaków',
         pass_weak: 'Słabe', pass_medium: 'Dobre', pass_strong: 'Bardzo mocne',
         bmi_fill: 'Podaj wzrost i wagę',
@@ -3752,7 +3750,7 @@ var i18n = {
         contact_desc: 'Masz pomysł na aplikację? Napisz — zbuduję to razem z Tobą.'
     },
     en: {
-        copied: 'Copied!', calc_error: 'Cannot divide by zero',
+        copied: 'Copied!', calc_error: 'Cannot divide by zero', calc_hist: 'Recent calculations', aria_calc_copy: 'Copy result', aria_calc_back: 'Delete last character',
         pass_pick_set: 'Pick at least one character set',
         pass_weak: 'Weak', pass_medium: 'Good', pass_strong: 'Very strong',
         bmi_fill: 'Enter height and weight',
@@ -3851,7 +3849,7 @@ var i18n = {
         contact_desc: 'Got an app idea? Let me know — I\'ll build it with you.'
     },
     de: {
-        copied: 'Kopiert!', calc_error: 'Division durch null geht nicht',
+        copied: 'Kopiert!', calc_error: 'Division durch null geht nicht', calc_hist: 'Letzte Rechnungen', aria_calc_copy: 'Ergebnis kopieren', aria_calc_back: 'Letztes Zeichen löschen',
         pass_pick_set: 'Mindestens eine Zeichenart auswählen',
         pass_weak: 'Schwach', pass_medium: 'Gut', pass_strong: 'Sehr stark',
         bmi_fill: 'Größe und Gewicht eingeben',
@@ -3970,6 +3968,8 @@ function switchLang(lang) {
         var key = el.getAttribute('data-i18n');
         if (t[key] !== undefined) el.innerHTML = t[key];
     });
+
+    calcPokaz(); calcHistRysuj(); // przecinek albo kropka zależy od języka
 
     // Podpowiedzi w polach formularza — osobno, bo to atrybut, nie treść
     document.querySelectorAll('[data-i18n-ph]').forEach(function(el) {
@@ -4995,86 +4995,183 @@ function maSkopiuj(tekst, przycisk) {
 
 /* --- KALKULATOR --- */
 
-var calcStan = { biezaca: '0', poprzednia: null, dzialanie: null, nowaLiczba: true };
+/* tok = [liczba, działanie, liczba, działanie…] — to, co już wpisane; biezaca = liczba na ekranie.
+   Liczby trzymamy jako tekst z kropką, na przecinek i odstępy zamienia je dopiero calcLiczba(). */
+var CALC_KLUCZ = 'beagle-kalkulator';
+function calcPusty() { return { tok: [], biezaca: '0', nowaLiczba: true, blad: false, rownanie: null, powtorz: null }; }
+var calcStan = calcPusty();
+var calcHistoria = (function () {
+    try {
+        var h = JSON.parse(localStorage.getItem(CALC_KLUCZ));
+        return Array.isArray(h) ? h.filter(function (w) { return w && Array.isArray(w.r) && isFinite(w.w); }) : [];
+    } catch (e) { return []; }
+})();
+
+function calcLiczba(t) {
+    var pl = currentLang === 'pl', en = currentLang === 'en';
+    var m = String(t).split('e'), cz = m[0].split('.');
+    var ujemna = cz[0].charAt(0) === '-', cal = cz[0].replace('-', '');
+    // po polsku odstęp dopiero od pięciu cyfr: 1500, ale 15 000
+    if (!pl || cal.length > 4) cal = cal.replace(/\B(?=(\d{3})+$)/g, pl ? '\u00a0' : en ? ',' : '.');
+    return (ujemna ? '−' : '') + cal + (cz.length > 1 ? (en ? '.' : ',') + cz[1] : '') + (m[1] ? ' × 10^' + m[1].replace('+', '').replace('-', '−') : '');
+}
+
+function calcDzialanie(tok) {
+    return tok.map(function (t, i) {
+        return i % 2 ? { '*': '×', '/': '÷', '-': '−', '+': '+' }[t] : calcLiczba(t);
+    }).join(' ');
+}
 
 function calcPokaz() {
     var d = document.getElementById('calcDisplay');
-    var h = document.getElementById('calcHistory');
-    if (d) d.textContent = calcStan.biezaca;
-    if (h) {
-        h.textContent = calcStan.dzialanie
-            ? calcStan.poprzednia + ' ' + calcStan.dzialanie.replace('*', '×').replace('/', '÷')
-            : '';
-    }
+    if (!d || !calcStan) return; // zmiana języka potrafi przyjść przed startem mini apek
+    var s = calcStan, tekst = s.blad ? T('calc_error', 'Nie dzielimy przez zero') : calcLiczba(s.biezaca);
+    d.textContent = tekst;
+    // długa liczba: czcionka maleje tyle, żeby zmieściła się w całości
+    d.style.fontSize = '';
+    if (d.scrollWidth > d.clientWidth) d.style.fontSize = Math.floor(parseFloat(getComputedStyle(d).fontSize) * d.clientWidth / d.scrollWidth * 0.98) + 'px';
+    document.getElementById('calcHistory').textContent = s.rownanie ? calcDzialanie(s.rownanie) + ' =' : calcDzialanie(s.tok);
+    document.getElementById('calcPrzecinek').textContent = currentLang === 'en' ? '.' : ',';
 }
 
-function calcWynik() {
-    var a = parseFloat(calcStan.poprzednia);
-    var b = parseFloat(calcStan.biezaca);
-    if (isNaN(a) || isNaN(b)) return calcStan.biezaca;
-    var w;
-    switch (calcStan.dzialanie) {
-        case '+': w = a + b; break;
-        case '-': w = a - b; break;
-        case '*': w = a * b; break;
-        case '/': w = b === 0 ? null : a / b; break;
-        default: return calcStan.biezaca;
+// Zaokrąglenie do 12 cyfr znaczących ucina błędy typu 0.1+0.2 = 0.30000000000000004
+function calcTekst(w) {
+    w = parseFloat(w.toPrecision(12));
+    var a = Math.abs(w);
+    return a !== 0 && (a >= 1e15 || a < 1e-9) ? String(parseFloat(w.toPrecision(9)).toExponential()) : a !== 0 && a < 1e-6 ? w.toFixed(18).replace(/0+$/, '') : String(w);
+}
+
+// Mnożenie i dzielenie przed dodawaniem: 2 + 3 × 4 = 14. Zwraca null przy dzieleniu przez zero.
+function calcPolicz(tok) {
+    var suma = 0, znak = 1, iloczyn = parseFloat(tok[0]);
+    for (var i = 1; i < tok.length; i += 2) {
+        var b = parseFloat(tok[i + 1]);
+        if (tok[i] === '*') iloczyn *= b;
+        else if (tok[i] === '/') iloczyn /= b;
+        else { suma += znak * iloczyn; znak = tok[i] === '-' ? -1 : 1; iloczyn = b; }
     }
-    if (w === null) return T('calc_error', 'Nie dzielimy przez zero');
-    // zaokrąglenie ucina błędy zmiennoprzecinkowe (0.1+0.2 = 0.30000000000000004)
-    return String(Math.round(w * 1e10) / 1e10);
+    var w = suma + znak * iloczyn;
+    return isFinite(w) ? calcTekst(w) : null;
 }
 
 function calcInput(k) {
     var s = calcStan;
-    var bladWidoczny = isNaN(parseFloat(s.biezaca));
+    if (k === 'AC' || s.blad) {
+        s = calcStan = calcPusty(); // po błędzie każdy klawisz zaczyna od zera
+        if (k === 'AC' || '0123456789.'.indexOf(k) === -1) return calcPokaz();
+    }
+    var poDzialaniu = s.nowaLiczba && s.tok.length > 0;
 
-    if (k === 'AC') {
-        calcStan = { biezaca: '0', poprzednia: null, dzialanie: null, nowaLiczba: true };
-        return calcPokaz();
-    }
-    if (bladWidoczny && k !== 'AC') {
-        // po komunikacie o błędzie każdy klawisz zaczyna od zera
-        s.biezaca = '0'; s.poprzednia = null; s.dzialanie = null; s.nowaLiczba = true;
-    }
     if (k === '⌫') {
-        s.biezaca = s.biezaca.length > 1 ? s.biezaca.slice(0, -1) : '0';
-        if (s.biezaca === '-') s.biezaca = '0';
-        return calcPokaz();
-    }
-    if (k === '+/-') {
-        s.biezaca = s.biezaca.charAt(0) === '-' ? s.biezaca.slice(1) : '-' + s.biezaca;
-        return calcPokaz();
-    }
-    if (k === '%') {
-        s.biezaca = String(parseFloat(s.biezaca) / 100);
-        return calcPokaz();
-    }
-    if (k === '.') {
-        if (s.nowaLiczba) { s.biezaca = '0.'; s.nowaLiczba = false; }
-        else if (s.biezaca.indexOf('.') === -1) s.biezaca += '.';
-        return calcPokaz();
-    }
-    if ('0123456789'.indexOf(k) !== -1) {
-        if (s.nowaLiczba) { s.biezaca = k; s.nowaLiczba = false; }
-        else s.biezaca = s.biezaca === '0' ? k : s.biezaca + k;
-        return calcPokaz();
-    }
-    if (k === '=') {
-        if (s.dzialanie === null) return calcPokaz();
-        s.biezaca = calcWynik();
-        s.poprzednia = null; s.dzialanie = null; s.nowaLiczba = true;
-        return calcPokaz();
-    }
-    if ('+-*/'.indexOf(k) !== -1) {
-        // łańcuch działań: 2+3+4 liczy po drodze, jak w kalkulatorze systemowym
-        if (s.dzialanie !== null && !s.nowaLiczba) s.biezaca = calcWynik();
-        s.poprzednia = s.biezaca;
-        s.dzialanie = k;
+        if (poDzialaniu) { s.tok.pop(); s.biezaca = s.tok.pop(); s.nowaLiczba = false; }
+        else if (s.nowaLiczba) { s.biezaca = '0'; }
+        else {
+            s.biezaca = s.biezaca.indexOf('e') !== -1 ? '0' : s.biezaca.slice(0, -1);
+            if (s.biezaca === '' || s.biezaca === '-') s.biezaca = '0';
+        }
+        s.rownanie = null;
+    } else if (k === '+/-') {
+        if (poDzialaniu) { s.biezaca = '-0'; s.nowaLiczba = false; }
+        else s.biezaca = s.biezaca.charAt(0) === '-' ? s.biezaca.slice(1) : '-' + s.biezaca;
+        s.rownanie = null;
+    } else if (k === '%') {
+        // 200 + 10 % = 220, jak w kalkulatorze w telefonie; przy × i ÷ to po prostu setna część
+        var b = parseFloat(s.biezaca) / 100, dz = s.tok[s.tok.length - 1];
+        if (dz === '+' || dz === '-') {
+            var baza = calcPolicz(s.tok.slice(0, -1));
+            if (baza === null) { s.blad = true; return calcPokaz(); }
+            b *= parseFloat(baza);
+        }
+        s.biezaca = calcTekst(b);
+        s.nowaLiczba = s.tok.length === 0;
+        s.rownanie = null;
+    } else if (k === '.' || '0123456789'.indexOf(k) !== -1) {
+        if (s.nowaLiczba || s.biezaca.indexOf('e') !== -1) { s.biezaca = '0'; s.nowaLiczba = false; s.rownanie = null; }
+        if (k === '.') { if (s.biezaca.indexOf('.') === -1) s.biezaca += '.'; }
+        else if (s.biezaca === '0' || s.biezaca === '-0') s.biezaca = s.biezaca.slice(0, -1) + k;
+        else if (s.biezaca.replace(/\D/g, '').length < 15) s.biezaca += k;
+    } else if (k === '=') {
+        var r = null;
+        if (poDzialaniu) r = s.tok.slice(0, -1); // „5 + =” liczymy bez urwanego działania
+        else if (s.tok.length) r = s.tok.concat(s.biezaca);
+        else if (s.powtorz && s.rownanie) r = [s.biezaca].concat(s.powtorz); // kolejne „=” powtarza ostatnie działanie
+        if (!r || r.length < 3) { if (r) { s.tok = []; s.biezaca = r[0]; s.nowaLiczba = true; } return calcPokaz(); }
+        r = r.map(function (t, i) { return i % 2 ? t : t.replace(/\.$/, ''); });
+        var w = calcPolicz(r);
+        calcStan = calcPusty();
+        calcStan.rownanie = r;
+        if (w === null) calcStan.blad = true;
+        else {
+            calcStan.biezaca = w;
+            calcStan.powtorz = r.slice(-2);
+            calcHistoria.unshift({ r: r, w: w });
+            calcHistoria = calcHistoria.slice(0, 20);
+            calcHistZapisz();
+        }
+    } else if ('+-*/'.indexOf(k) !== -1) {
+        if (poDzialaniu) s.tok[s.tok.length - 1] = k; // zmiana zdania: 5 + × → 5 ×
+        else s.tok.push(s.biezaca.replace(/\.$/, ''), k);
+        // na ekranie wynik pośredni, gdy kolejność działań go już nie zmieni
+        var posredni = k === '+' || k === '-' ? calcPolicz(s.tok.slice(0, -1)) : s.tok[s.tok.length - 2];
+        if (posredni === null) { s.blad = true; return calcPokaz(); }
+        s.biezaca = posredni;
         s.nowaLiczba = true;
-        return calcPokaz();
+        s.rownanie = null;
     }
+    calcPokaz();
 }
+
+function calcHistZapisz() {
+    try { localStorage.setItem(CALC_KLUCZ, JSON.stringify(calcHistoria)); } catch (e) {}
+    calcHistRysuj();
+}
+
+function calcHistRysuj() {
+    var box = document.getElementById('calcHist');
+    if (!box || !calcHistoria) return;
+    document.getElementById('calcHistBox').hidden = !calcHistoria.length;
+    box.textContent = '';
+    calcHistoria.forEach(function (h) {
+        var b = document.createElement('button'), w = document.createElement('strong');
+        w.textContent = calcLiczba(h.w);
+        b.append(calcDzialanie(h.r) + ' = ', w);
+        b.onclick = function () { calcWstaw(h.w); };
+        box.appendChild(b);
+    });
+}
+
+// Dotknięcie historii wstawia wynik jako bieżącą liczbę, także w środku działania
+function calcWstaw(w) {
+    if (calcStan.blad) calcStan = calcPusty();
+    calcStan.biezaca = String(w);
+    calcStan.nowaLiczba = calcStan.tok.length === 0;
+    calcStan.rownanie = null;
+    calcPokaz();
+}
+
+function calcHistWyczysc() { calcHistoria = []; calcHistZapisz(); }
+
+function calcKopiuj(btn) {
+    if (calcStan.blad) return;
+    // bez odstępów tysięcy, żeby dało się wkleić do arkusza
+    var t = calcStan.biezaca.replace(/\.$/, '');
+    maSkopiuj(currentLang === 'en' ? t : t.replace('.', ','));
+    var i = btn.querySelector('i');
+    i.className = 'fas fa-check';
+    setTimeout(function () { i.className = 'fas fa-copy'; }, 1400);
+}
+
+document.addEventListener('keydown', function (e) {
+    var ekran = document.getElementById('calcDisplay');
+    if (!ekran || !ekran.offsetParent || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    var k = { Enter: '=', Backspace: '⌫', Delete: 'AC', Escape: 'AC', ',': '.', ':': '/', x: '*', X: '*' }[e.key] || e.key;
+    // Enter na linku lub przycisku historii ma działać po swojemu
+    if (e.key === 'Enter' && e.target.closest && e.target.closest('a, button') && !e.target.closest('.calc-grid')) return;
+    if (k !== 'AC' && k !== '⌫' && !/^[0-9.+\-*\/=%]$/.test(k)) return;
+    e.preventDefault();
+    calcInput(k);
+});
 
 /* --- GENERATOR HASEŁ --- */
 
@@ -5669,6 +5766,8 @@ function copyQRLink(ev) {
             rysujZapisane();
             updateColor(document.getElementById('colorPicker').value);
         }
+        calcPokaz();
+        calcHistRysuj();
         if (document.getElementById('cdSet')) {
             try {
                 var min = JSON.parse(localStorage.getItem(CD_KLUCZ));
