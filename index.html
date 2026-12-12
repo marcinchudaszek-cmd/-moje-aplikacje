@@ -1863,7 +1863,31 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 }
 
 /* ── notatnik ── */
-.note-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+#miniapp-note [hidden] { display: none; }
+.note-nowe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.note-nowe .ma-btn { margin-top: 0; padding: 11px 8px; }
+.note-spis { margin: 10px 0; }
+.note-wiersz { display: block; width: 100%; min-height: 60px; margin-bottom: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-surface); color: var(--text-muted); font: inherit; font-size: 0.8rem; text-align: left; cursor: pointer; transition: var(--transition); }
+.note-wiersz:hover { border-color: var(--primary-light); }
+.note-wiersz strong, .note-wiersz span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-wiersz strong { color: var(--text-primary); font-size: 0.95rem; }
+.note-pusto { padding: 26px 10px; text-align: center; color: var(--text-muted); font-size: 0.9rem; }
+.note-dol { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.8rem; color: var(--text-muted); }
+.note-gora { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.note-ikony { display: flex; gap: 6px; }
+.note-ikona { width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 10px; background: none; color: var(--text-secondary); font-size: 0.95rem; cursor: pointer; transition: var(--transition); }
+.note-ikona:hover { color: var(--text-primary); border-color: var(--primary-light); }
+.note-ikona.usun { color: #f87171; }
+.note-tytul { margin-bottom: 10px; font-weight: 700; }
+.note-poz { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; border-bottom: 1px solid var(--border); }
+.note-poz input[type=checkbox] { width: 22px; height: 22px; margin: 11px; accent-color: var(--secondary); cursor: pointer; }
+.note-poz input[type=text] { width: 100%; min-width: 0; min-height: 44px; border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 1rem; }
+.note-poz input[type=text]:focus { outline: none; box-shadow: inset 0 -2px 0 var(--primary-light); }
+.note-poz.zrobione input[type=text] { color: var(--text-muted); text-decoration: line-through; }
+.note-poz button { width: 44px; height: 44px; border: 0; background: none; color: var(--text-muted); cursor: pointer; }
+.note-stan { margin-top: 10px; }
+.note-stan .blad { color: #f87171; }
+.note-cofnij { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding: 4px 6px 4px 14px; border-radius: 10px; background: rgba(245,166,35,0.14); font-size: 0.85rem; }
 .note-area {
     width: 100%;
     min-height: 260px;
@@ -1873,7 +1897,7 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
     background: var(--bg-surface);
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 0.95rem;
+    font-size: 1rem;
     line-height: 1.6;
     resize: vertical;
 }
@@ -1943,7 +1967,6 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
     /* suwaki: sciezka zostaje cienka, ale pole trafienia rosnie do 44 px */
     .pass-opt-row input[type="range"] { height: 44px; }
     /* przyciski ikonowe i odsylacze, ktore wyszly ponizej progu */
-    .note-toolbar .ma-btn-sm { min-width: 44px; min-height: 44px; }
     .ma-copy-btn { min-height: 44px; }
     .ma-btn-link { min-height: 44px; padding: 4px 10px; }
 
@@ -2745,15 +2768,34 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
             <!-- NOTE -->
             <div class="mini-app" id="miniapp-note">
                 <div class="ma-card">
-                    <div class="note-toolbar">
-                        <span style="font-size:0.85rem;color:var(--text-muted);" id="noteCount">0 <span data-i18n="note_chars">znaków</span></span>
-                        <div style="display:flex;gap:8px;">
-                            <button class="ma-btn ma-btn-outline ma-btn-sm" onclick="copyNote(event)"><i class="fas fa-copy"></i> <span data-i18n="pass_copy">Kopiuj</span></button>
-                            <button class="ma-btn ma-btn-outline ma-btn-sm" onclick="downloadNote()"><i class="fas fa-download"></i> TXT</button>
-                            <button class="ma-btn ma-btn-outline ma-btn-sm" onclick="clearNote()" aria-label="Wyczyść notatkę" data-i18n-aria="aria_note_clear" style="color:#ef4444;border-color:#ef4444;"><i class="fas fa-trash"></i></button>
+                    <div class="note-cofnij" id="noteCofnij" role="status" hidden><span data-i18n="note_usunieto">Usunięto notatkę</span><button class="ma-btn-link" onclick="noteCofnij()"><span data-i18n="note_cofnij">Cofnij</span></button></div>
+                    <div id="noteSpisWidok">
+                        <div class="note-nowe">
+                            <button class="ma-btn" onclick="noteNowa('tekst')"><i class="fas fa-plus"></i> <span data-i18n="note_nowa">Notatka</span></button>
+                            <button class="ma-btn ma-btn-outline" onclick="noteNowa('lista')"><i class="fas fa-check-square"></i> <span data-i18n="note_nowa_lista">Lista zadań</span></button>
                         </div>
+                        <input type="search" class="ma-input" id="noteSzukaj" placeholder="Szukaj w notatkach" data-i18n-ph="note_szukaj" aria-label="Szukaj w notatkach" data-i18n-aria="note_szukaj" oninput="noteSpis()" hidden>
+                        <div class="note-spis" id="noteSpisBox"></div>
+                        <div class="note-dol"><span data-i18n="note_gdzie">Notatki są tylko w tej przeglądarce.</span><button class="ma-btn-link" id="noteWszystkie" onclick="notePobierzWszystkie()"><span data-i18n="note_kopia">Pobierz wszystkie</span></button></div>
                     </div>
-                    <textarea class="note-area" id="noteArea" aria-label="Treść notatki" data-i18n-aria="aria_note" placeholder="Zacznij pisać..." data-i18n-ph="note_ph" oninput="noteUpdate()"></textarea>
+                    <div id="noteEdytor" hidden>
+                        <div class="note-gora">
+                            <button class="ma-btn ma-btn-outline ma-btn-sm" onclick="noteZamknij()"><i class="fas fa-arrow-left"></i> <span data-i18n="note_spis">Notatki</span></button>
+                            <div class="note-ikony">
+                                <button class="note-ikona" onclick="noteZamien()" title="Zamień tekst na listę zadań i odwrotnie" aria-label="Zamień tekst na listę zadań i odwrotnie" data-i18n-aria="aria_note_zamien"><i class="fas fa-exchange-alt"></i></button>
+                                <button class="note-ikona" onclick="noteKopiuj(this)" title="Kopiuj notatkę" aria-label="Kopiuj notatkę" data-i18n-aria="aria_note_kopiuj"><i class="fas fa-copy"></i></button>
+                                <button class="note-ikona" onclick="notePobierz()" title="Pobierz jako plik TXT" aria-label="Pobierz jako plik TXT" data-i18n-aria="aria_note_txt"><i class="fas fa-download"></i></button>
+                                <button class="note-ikona usun" onclick="noteUsun()" title="Usuń notatkę" aria-label="Usuń notatkę" data-i18n-aria="aria_note_clear"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                        <input type="text" class="ma-input note-tytul" id="noteTytul" maxlength="120" autocomplete="off" placeholder="Tytuł (nieobowiązkowy)" data-i18n-ph="note_tytul" aria-label="Tytuł" data-i18n-aria="note_tytul" oninput="noteUpdate()">
+                        <textarea class="note-area" id="noteArea" aria-label="Treść notatki" data-i18n-aria="aria_note" placeholder="Zacznij pisać..." data-i18n-ph="note_ph" oninput="noteUpdate()"></textarea>
+                        <div id="noteLista" hidden>
+                            <div id="notePozycje"></div>
+                            <div class="note-dol" style="margin-top:8px;"><button class="ma-btn-link" onclick="noteDodajPoz()"><span data-i18n="note_dodaj">+ Dodaj pozycję</span></button><button class="ma-btn-link" id="noteZrobione" onclick="noteUsunZrobione()"><span data-i18n="note_czysc">Usuń zrobione</span></button></div>
+                        </div>
+                        <div class="note-dol note-stan"><span id="noteCount"></span><span id="noteStan"></span></div>
+                    </div>
                 </div>
             </div>
 
@@ -3760,7 +3802,7 @@ var i18n = {
         pass_weak: 'Słabe', pass_medium: 'Dobre', pass_strong: 'Bardzo mocne',
         bmi_fill: 'Podaj wzrost i wagę',
         timer_start: 'Start', timer_pause: 'Pauza', timer_done: 'Koniec!',
-        note_confirm: 'Wyczyścić notatkę?', color_none: 'Brak zapisanych',
+        note_usunieto: 'Usunięto notatkę', note_cofnij: 'Cofnij', note_nowa: 'Notatka', note_nowa_lista: 'Lista zadań', note_szukaj: 'Szukaj w notatkach', note_gdzie: 'Notatki są tylko w tej przeglądarce.', note_kopia: 'Pobierz wszystkie', note_spis: 'Notatki', note_tytul: 'Tytuł (nieobowiązkowy)', note_dodaj: '+ Dodaj pozycję', note_czysc: 'Usuń zrobione', note_slowa: 'Słowa', note_znaki: 'Znaki', note_zrobione: 'Zrobione', note_zapisano: 'Zapisano', note_blad: 'Nie udało się zapisać!', note_brak: 'Nie masz jeszcze notatek. Dodaj pierwszą.', note_nic: 'Nic nie znaleziono.', note_bez: 'Bez tytułu', note_poz: 'Treść pozycji', aria_note_zamien: 'Zamień tekst na listę zadań i odwrotnie', aria_note_kopiuj: 'Kopiuj notatkę', aria_note_txt: 'Pobierz jako plik TXT', color_none: 'Brak zapisanych',
         
         color_palette: 'Paleta Beagle', color_saved: 'Zapisane',
         tile_calc: 'Kalkulator', tile_conv: 'Konwerter', tile_timer: 'Stoper', tile_note: 'Notatka',
@@ -3783,8 +3825,8 @@ var i18n = {
         bmi_norm: 'Norma', bmi_over: 'Nadwaga', bmi_obese: 'Otyłość',
         conv_weight: 'Waga', conv_length: 'Długość', conv_speed: 'Prędkość',
         conv_area: 'Powierzchnia', conv_volume: 'Objętość', conv_time: 'Czas', conv_data: 'Dane', conv_energy: 'Energia', conv_power: 'Moc', conv_pressure: 'Ciśnienie', conv_fuel: 'Spalanie', conv_swap: 'Zamień jednostki', conv_value_ph: 'Wpisz wartość', conv_result_ph: 'Wynik',
-        timer_lap: 'Okrążenie', timer_countdown: 'Minutnik', timer_reset: 'Reset', timer_sound: 'Dźwięk na koniec', timer_again: 'Jeszcze raz', timer_mute: 'Dotknij gdziekolwiek, żeby wyciszyć.', note_chars: 'znaków', note_copy: 'Kopiuj', note_ph: 'Zacznij pisać...',
-        aria_volume: 'Głośność', aria_prev: 'Poprzedni utwór', aria_play: 'Odtwórz / pauza', aria_next: 'Następny utwór', aria_col_white: 'Biały', aria_col_black: 'Czarny', aria_col_red: 'Czerwony', aria_col_gold: 'Złoty', aria_col_green: 'Zielony', aria_col_blue: 'Błękitny', aria_conv_from: 'Wartość do przeliczenia', aria_conv_from_unit: 'Jednostka wejściowa', aria_conv_to: 'Wynik', aria_conv_to_unit: 'Jednostka wynikowa', aria_note: 'Treść notatki', aria_note_clear: 'Wyczyść notatkę', aria_color: 'Wybierz kolor', aria_copy_hex: 'Kopiuj HEX', aria_copy_rgb: 'Kopiuj RGB', aria_copy_hsl: 'Kopiuj HSL', aria_qr_color: 'Kolor kodu QR', aria_typing: 'Pole do przepisywania tekstu', aria_up: 'W górę', aria_down: 'W dół', aria_left: 'W lewo', aria_right: 'W prawo',
+        timer_lap: 'Okrążenie', timer_countdown: 'Minutnik', timer_reset: 'Reset', timer_sound: 'Dźwięk na koniec', timer_again: 'Jeszcze raz', timer_mute: 'Dotknij gdziekolwiek, żeby wyciszyć.', note_ph: 'Zacznij pisać...',
+        aria_volume: 'Głośność', aria_prev: 'Poprzedni utwór', aria_play: 'Odtwórz / pauza', aria_next: 'Następny utwór', aria_col_white: 'Biały', aria_col_black: 'Czarny', aria_col_red: 'Czerwony', aria_col_gold: 'Złoty', aria_col_green: 'Zielony', aria_col_blue: 'Błękitny', aria_conv_from: 'Wartość do przeliczenia', aria_conv_from_unit: 'Jednostka wejściowa', aria_conv_to: 'Wynik', aria_conv_to_unit: 'Jednostka wynikowa', aria_note: 'Treść notatki', aria_note_clear: 'Usuń notatkę', aria_color: 'Wybierz kolor', aria_copy_hex: 'Kopiuj HEX', aria_copy_rgb: 'Kopiuj RGB', aria_copy_hsl: 'Kopiuj HSL', aria_qr_color: 'Kolor kodu QR', aria_typing: 'Pole do przepisywania tekstu', aria_up: 'W górę', aria_down: 'W dół', aria_left: 'W lewo', aria_right: 'W prawo',
         color_clear: 'wyczyść',
         qr_hint: 'Wypełnij pola, a kod pojawi się sam',
         qr_png: 'Pobierz PNG', qr_t_text: 'Link / tekst', qr_t_wifi: 'Wi-Fi', qr_t_kontakt: 'Kontakt', qr_t_mail: 'E-mail', qr_t_tel: 'Telefon', qr_t_sms: 'SMS', qr_ssid: 'Nazwa sieci', qr_haslo: 'Hasło', qr_zab: 'Zabezpieczenie', qr_bez: 'bez hasła', qr_ukryta: 'Sieć ukryta', qr_imie: 'Imię i nazwisko', qr_telefon: 'Telefon', qr_mail: 'E-mail', qr_firma: 'Firma', qr_www: 'Strona internetowa', qr_temat: 'Temat', qr_tresc: 'Treść', qr_svg: 'SVG do druku', qr_kopiuj: 'Kopiuj obraz', qr_share: 'Udostępnij', qr_dlugi: 'Tekst jest za długi na kod QR. Skróć go.', qr_jasny: 'Ten kolor jest za jasny — telefon może nie odczytać kodu.', qr_kod: 'Kod QR', 
@@ -3859,7 +3901,7 @@ var i18n = {
         pass_weak: 'Weak', pass_medium: 'Good', pass_strong: 'Very strong',
         bmi_fill: 'Enter height and weight',
         timer_start: 'Start', timer_pause: 'Pause', timer_done: 'Time up!',
-        note_confirm: 'Clear the note?', color_none: 'Nothing saved yet',
+        note_usunieto: 'Note deleted', note_cofnij: 'Undo', note_nowa: 'Note', note_nowa_lista: 'To-do list', note_szukaj: 'Search notes', note_gdzie: 'Notes are stored only in this browser.', note_kopia: 'Download all', note_spis: 'Notes', note_tytul: 'Title (optional)', note_dodaj: '+ Add item', note_czysc: 'Remove done', note_slowa: 'Words', note_znaki: 'Characters', note_zrobione: 'Done', note_zapisano: 'Saved', note_blad: 'Could not save!', note_brak: 'No notes yet. Add your first one.', note_nic: 'Nothing found.', note_bez: 'Untitled', note_poz: 'Item text', aria_note_zamien: 'Switch between text and to-do list', aria_note_kopiuj: 'Copy note', aria_note_txt: 'Download as TXT file', color_none: 'Nothing saved yet',
         
         color_palette: 'Beagle palette', color_saved: 'Saved',
         tile_calc: 'Calculator', tile_conv: 'Converter', tile_timer: 'Stopwatch', tile_note: 'Notepad',
@@ -3882,8 +3924,8 @@ var i18n = {
         bmi_norm: 'Normal', bmi_over: 'Overweight', bmi_obese: 'Obese',
         conv_weight: 'Weight', conv_length: 'Length', conv_speed: 'Speed',
         conv_area: 'Area', conv_volume: 'Volume', conv_time: 'Time', conv_data: 'Data', conv_energy: 'Energy', conv_power: 'Power', conv_pressure: 'Pressure', conv_fuel: 'Fuel use', conv_swap: 'Swap units', conv_value_ph: 'Enter a value', conv_result_ph: 'Result',
-        timer_lap: 'Lap', timer_countdown: 'Timer', timer_reset: 'Reset', timer_sound: 'Sound at the end', timer_again: 'Again', timer_mute: 'Tap anywhere to mute.', note_chars: 'characters', note_copy: 'Copy', note_ph: 'Start typing...',
-        aria_volume: 'Volume', aria_prev: 'Previous track', aria_play: 'Play / pause', aria_next: 'Next track', aria_col_white: 'White', aria_col_black: 'Black', aria_col_red: 'Red', aria_col_gold: 'Gold', aria_col_green: 'Green', aria_col_blue: 'Sky blue', aria_conv_from: 'Value to convert', aria_conv_from_unit: 'Input unit', aria_conv_to: 'Result', aria_conv_to_unit: 'Output unit', aria_note: 'Note text', aria_note_clear: 'Clear note', aria_color: 'Pick a colour', aria_copy_hex: 'Copy HEX', aria_copy_rgb: 'Copy RGB', aria_copy_hsl: 'Copy HSL', aria_qr_color: 'QR code colour', aria_typing: 'Typing field', aria_up: 'Up', aria_down: 'Down', aria_left: 'Left', aria_right: 'Right',
+        timer_lap: 'Lap', timer_countdown: 'Timer', timer_reset: 'Reset', timer_sound: 'Sound at the end', timer_again: 'Again', timer_mute: 'Tap anywhere to mute.', note_ph: 'Start typing...',
+        aria_volume: 'Volume', aria_prev: 'Previous track', aria_play: 'Play / pause', aria_next: 'Next track', aria_col_white: 'White', aria_col_black: 'Black', aria_col_red: 'Red', aria_col_gold: 'Gold', aria_col_green: 'Green', aria_col_blue: 'Sky blue', aria_conv_from: 'Value to convert', aria_conv_from_unit: 'Input unit', aria_conv_to: 'Result', aria_conv_to_unit: 'Output unit', aria_note: 'Note text', aria_note_clear: 'Delete note', aria_color: 'Pick a colour', aria_copy_hex: 'Copy HEX', aria_copy_rgb: 'Copy RGB', aria_copy_hsl: 'Copy HSL', aria_qr_color: 'QR code colour', aria_typing: 'Typing field', aria_up: 'Up', aria_down: 'Down', aria_left: 'Left', aria_right: 'Right',
         color_clear: 'clear',
         qr_hint: 'Fill in the fields and the code appears',
         qr_png: 'Download PNG', qr_t_text: 'Link / text', qr_t_wifi: 'Wi-Fi', qr_t_kontakt: 'Contact', qr_t_mail: 'E-mail', qr_t_tel: 'Phone', qr_t_sms: 'SMS', qr_ssid: 'Network name', qr_haslo: 'Password', qr_zab: 'Security', qr_bez: 'no password', qr_ukryta: 'Hidden network', qr_imie: 'Full name', qr_telefon: 'Phone', qr_mail: 'E-mail', qr_firma: 'Company', qr_www: 'Website', qr_temat: 'Subject', qr_tresc: 'Message', qr_svg: 'SVG for print', qr_kopiuj: 'Copy image', qr_share: 'Share', qr_dlugi: 'The text is too long for a QR code. Shorten it.', qr_jasny: 'This colour is too light — phones may not read the code.', qr_kod: 'QR code', 
@@ -3958,7 +4000,7 @@ var i18n = {
         pass_weak: 'Schwach', pass_medium: 'Gut', pass_strong: 'Sehr stark',
         bmi_fill: 'Größe und Gewicht eingeben',
         timer_start: 'Start', timer_pause: 'Pause', timer_done: 'Zeit um!',
-        note_confirm: 'Notiz löschen?', color_none: 'Nichts gespeichert',
+        note_usunieto: 'Notiz gelöscht', note_cofnij: 'Rückgängig', note_nowa: 'Notiz', note_nowa_lista: 'Aufgabenliste', note_szukaj: 'Notizen durchsuchen', note_gdzie: 'Notizen liegen nur in diesem Browser.', note_kopia: 'Alle herunterladen', note_spis: 'Notizen', note_tytul: 'Titel (optional)', note_dodaj: '+ Punkt hinzufügen', note_czysc: 'Erledigte löschen', note_slowa: 'Wörter', note_znaki: 'Zeichen', note_zrobione: 'Erledigt', note_zapisano: 'Gespeichert', note_blad: 'Speichern fehlgeschlagen!', note_brak: 'Noch keine Notizen. Füge die erste hinzu.', note_nic: 'Nichts gefunden.', note_bez: 'Ohne Titel', note_poz: 'Text des Punkts', aria_note_zamien: 'Zwischen Text und Aufgabenliste wechseln', aria_note_kopiuj: 'Notiz kopieren', aria_note_txt: 'Als TXT-Datei herunterladen', color_none: 'Nichts gespeichert',
         
         color_palette: 'Beagle-Palette', color_saved: 'Gespeichert',
         tile_calc: 'Rechner', tile_conv: 'Umrechner', tile_timer: 'Stoppuhr', tile_note: 'Notiz',
@@ -3981,7 +4023,7 @@ var i18n = {
         bmi_norm: 'Normal', bmi_over: 'Übergewicht', bmi_obese: 'Adipositas',
         conv_weight: 'Gewicht', conv_length: 'Länge', conv_speed: 'Tempo',
         conv_area: 'Fläche', conv_volume: 'Volumen', conv_time: 'Zeit', conv_data: 'Daten', conv_energy: 'Energie', conv_power: 'Leistung', conv_pressure: 'Druck', conv_fuel: 'Verbrauch', conv_swap: 'Einheiten tauschen', conv_value_ph: 'Wert eingeben', conv_result_ph: 'Ergebnis',
-        timer_lap: 'Runde', timer_countdown: 'Timer', timer_reset: 'Zurücksetzen', timer_sound: 'Ton am Ende', timer_again: 'Nochmal', timer_mute: 'Zum Stummschalten irgendwo tippen.', note_chars: 'Zeichen', note_copy: 'Kopieren', note_ph: 'Schreib los...',
+        timer_lap: 'Runde', timer_countdown: 'Timer', timer_reset: 'Zurücksetzen', timer_sound: 'Ton am Ende', timer_again: 'Nochmal', timer_mute: 'Zum Stummschalten irgendwo tippen.', note_ph: 'Schreib los...',
         aria_volume: 'Lautstärke', aria_prev: 'Vorheriger Titel', aria_play: 'Abspielen / Pause', aria_next: 'Nächster Titel', aria_col_white: 'Weiß', aria_col_black: 'Schwarz', aria_col_red: 'Rot', aria_col_gold: 'Gold', aria_col_green: 'Grün', aria_col_blue: 'Himmelblau', aria_conv_from: 'Umzurechnender Wert', aria_conv_from_unit: 'Ausgangseinheit', aria_conv_to: 'Ergebnis', aria_conv_to_unit: 'Zieleinheit', aria_note: 'Notiztext', aria_note_clear: 'Notiz löschen', aria_color: 'Farbe wählen', aria_copy_hex: 'HEX kopieren', aria_copy_rgb: 'RGB kopieren', aria_copy_hsl: 'HSL kopieren', aria_qr_color: 'QR-Code-Farbe', aria_typing: 'Tippfeld', aria_up: 'Hoch', aria_down: 'Runter', aria_left: 'Links', aria_right: 'Rechts',
         color_clear: 'leeren',
         qr_hint: 'Felder ausfüllen, der Code erscheint von selbst',
@@ -4099,8 +4141,7 @@ function switchLang(lang) {
     // zamiast przerysowywać wszystkie karty — przerysowanie zgubiłoby stan
     // zwijania sekcji i filtrów.
     var plakietki = { 'badge-new': t.badge_new, 'badge-popular': t.badge_popular, 'badge-beta': t.badge_beta, 'badge-test': t.badge_test };
-    var nc = document.getElementById('noteCount'), na = document.getElementById('noteArea');
-    if (nc && na && t.note_chars) nc.textContent = na.value.length + ' ' + t.note_chars;
+    noteJezyk();
     if (typeof pokazRekordy === 'function') pokazRekordy();
     var memGora = document.getElementById('memeTop');
     if (memGora && typeof memeStyl !== 'undefined' && memeStyl === 'bar' && t.meme_bar_ph) memGora.placeholder = t.meme_bar_ph;
@@ -5839,38 +5880,258 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 
 /* --- NOTATNIK --- */
 
-var NOTATKA_KLUCZ = 'beagle-notatka';
+/* Notatka: { id, typ: 'tekst' | 'lista', tytul, txt, poz: [{ t, z }], zm: czas zmiany } */
+var NOTATKA_KLUCZ = 'beagle-notatka'; // stary zapis: jedna notatka jako zwykły tekst
+var NOTATKI_KLUCZ = 'beagle-notatki';
+var noteOtwarta = null, noteUsunieta = null, noteCofnijZegar = null;
+
+function noteWczytaj() {
+    try {
+        var t = JSON.parse(localStorage.getItem(NOTATKI_KLUCZ));
+        return Array.isArray(t) ? t.filter(function (n) { return n && n.id; }) : [];
+    } catch (e) { return []; }
+}
+function noteZapiszBaze(lista) {
+    try { localStorage.setItem(NOTATKI_KLUCZ, JSON.stringify(lista)); return true; } catch (e) { return false; }
+}
+
+// Zapis podmienia tylko tę jedną notatkę, więc dwie otwarte karty nie kasują sobie nawzajem reszty
+function noteZapisz(n) {
+    var baza = noteWczytaj(), i = baza.findIndex(function (x) { return x.id === n.id; });
+    n.zm = Date.now();
+    if (i === -1) baza.push(n); else baza[i] = n;
+    var ok = noteZapiszBaze(baza), stan = document.getElementById('noteStan');
+    stan.textContent = ok ? T('note_zapisano', 'Zapisano') : T('note_blad', 'Nie udało się zapisać!');
+    stan.className = ok ? '' : 'blad';
+}
+
+function notePusta(n) { return !(n.tytul || '').trim() && !(n.typ === 'lista' ? n.poz.some(function (p) { return p.t.trim(); }) : n.txt.trim()); }
+function noteTresc(n) {
+    if (n.typ !== 'lista') return n.txt;
+    return n.poz.filter(function (p) { return p.t.trim(); }).map(function (p) { return (p.z ? '[x] ' : '[ ] ') + p.t; }).join('\n');
+}
+function noteCalosc(n) { return ((n.tytul || '').trim() ? n.tytul.trim() + '\n\n' : '') + noteTresc(n); }
+function notePostep(n) {
+    var p = n.poz.filter(function (x) { return x.t.trim(); });
+    return T('note_zrobione', 'Zrobione') + ': ' + p.filter(function (x) { return x.z; }).length + '/' + p.length;
+}
+function noteKiedy(ms) {
+    var d = new Date(ms), dzis = d.toDateString() === new Date().toDateString();
+    return dzis ? d.toLocaleTimeString(currentLang, { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString(currentLang, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function noteSpis() {
+    var box = document.getElementById('noteSpisBox'), baza = noteWczytaj().sort(function (a, b) { return b.zm - a.zm; });
+    var pole = document.getElementById('noteSzukaj'), szuk = pole.value.trim().toLowerCase();
+    pole.hidden = baza.length < 4 && !szuk;
+    document.getElementById('noteWszystkie').hidden = !baza.length;
+    var widoczne = szuk ? baza.filter(function (n) { return noteCalosc(n).toLowerCase().indexOf(szuk) !== -1; }) : baza;
+    box.textContent = '';
+    if (!widoczne.length) {
+        var p = document.createElement('div');
+        p.className = 'note-pusto';
+        p.textContent = szuk ? T('note_nic', 'Nic nie znaleziono.') : T('note_brak', 'Nie masz jeszcze notatek. Dodaj pierwszą.');
+        box.appendChild(p);
+    }
+    widoczne.forEach(function (n) {
+        var linie = (n.typ === 'lista' ? n.poz.map(function (x) { return x.t; }) : n.txt.split('\n')).filter(function (l) { return l.trim(); });
+        var tytul = (n.tytul || '').trim() || linie.shift() || T('note_bez', 'Bez tytułu');
+        var b = document.createElement('button'), t = document.createElement('strong'), o = document.createElement('span');
+        b.className = 'note-wiersz';
+        t.textContent = (n.typ === 'lista' ? '☑ ' : '') + tytul;
+        o.textContent = [noteKiedy(n.zm), n.typ === 'lista' ? notePostep(n) : '', linie.join(' ').slice(0, 120)].filter(Boolean).join(' · ');
+        b.append(t, o);
+        b.onclick = function () { noteOtworz(n, false); };
+        box.appendChild(b);
+    });
+}
+
+function noteNowa(typ) {
+    noteOtworz({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), typ: typ, tytul: '', txt: '', poz: typ === 'lista' ? [{ t: '', z: false }] : [] }, true);
+}
+
+function noteOtworz(n, nowa) {
+    noteOtwarta = n;
+    document.getElementById('noteSpisWidok').hidden = true;
+    document.getElementById('noteEdytor').hidden = false;
+    document.getElementById('noteStan').textContent = '';
+    noteRysuj();
+    if (nowa) (n.typ === 'lista' ? document.querySelector('#notePozycje input[type=text]') : document.getElementById('noteArea')).focus();
+}
+
+function noteRysuj() {
+    var n = noteOtwarta;
+    document.getElementById('noteTytul').value = n.tytul || '';
+    document.getElementById('noteArea').hidden = n.typ === 'lista';
+    document.getElementById('noteLista').hidden = n.typ !== 'lista';
+    document.getElementById('noteArea').value = n.txt || '';
+    if (n.typ === 'lista') noteRysujPoz();
+    noteLicz();
+}
+
+function noteZamknij() {
+    // pusta notatka nie zostaje w spisie
+    if (noteOtwarta && notePusta(noteOtwarta)) {
+        var id = noteOtwarta.id;
+        noteZapiszBaze(noteWczytaj().filter(function (x) { return x.id !== id; }));
+    }
+    noteOtwarta = null;
+    document.getElementById('noteEdytor').hidden = true;
+    document.getElementById('noteSpisWidok').hidden = false;
+    noteSpis();
+}
+
+function noteLicz() {
+    var n = noteOtwarta, l = document.getElementById('noteCount');
+    if (n.typ === 'lista') {
+        l.textContent = notePostep(n);
+        document.getElementById('noteZrobione').hidden = !n.poz.some(function (p) { return p.z; });
+    } else {
+        var slowa = n.txt.trim() ? n.txt.trim().split(/\s+/).length : 0;
+        l.textContent = T('note_slowa', 'Słowa') + ': ' + slowa + ' · ' + T('note_znaki', 'Znaki') + ': ' + Array.from(n.txt).length;
+    }
+}
 
 function noteUpdate() {
-    var pole = document.getElementById('noteArea');
-    var licznik = document.getElementById('noteCount');
-    if (licznik) licznik.textContent = pole.value.length + ' ' + T('note_chars', 'znaków');
-    try { localStorage.setItem(NOTATKA_KLUCZ, pole.value); } catch (e) {}
+    if (!noteOtwarta) return;
+    noteOtwarta.tytul = document.getElementById('noteTytul').value;
+    if (noteOtwarta.typ === 'tekst') noteOtwarta.txt = document.getElementById('noteArea').value;
+    noteLicz();
+    noteZapisz(noteOtwarta);
 }
 
-function copyNote(ev) {
-    var t = document.getElementById('noteArea').value;
-    if (!t) return;
-    maSkopiuj(t, ev && ev.target ? ev.target.closest('button') : null);
+function noteRysujPoz(skup) {
+    var box = document.getElementById('notePozycje'), n = noteOtwarta;
+    box.textContent = '';
+    n.poz.forEach(function (p, i) {
+        var w = document.createElement('div'), c = document.createElement('input'), t = document.createElement('input'), x = document.createElement('button');
+        w.className = 'note-poz' + (p.z ? ' zrobione' : '');
+        c.type = 'checkbox'; c.checked = p.z; c.setAttribute('aria-label', T('note_zrobione', 'Zrobione'));
+        c.onchange = function () { p.z = c.checked; w.classList.toggle('zrobione', p.z); noteUpdate(); };
+        t.type = 'text'; t.value = p.t; t.autocomplete = 'off'; t.enterKeyHint = 'next'; t.setAttribute('aria-label', T('note_poz', 'Treść pozycji'));
+        t.oninput = function () { p.t = t.value; noteUpdate(); };
+        t.onkeydown = function (e) {
+            if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); noteDodajPoz(i + 1); }
+            else if (e.key === 'Backspace' && !t.value && n.poz.length > 1) { e.preventDefault(); n.poz.splice(i, 1); noteRysujPoz(Math.max(0, i - 1)); noteUpdate(); }
+        };
+        // wklejona lista z wieloma liniami rozkłada się na osobne pozycje
+        t.onpaste = function (e) {
+            var linie = e.clipboardData.getData('text').split(/\r?\n/).filter(function (l) { return l.trim(); });
+            if (linie.length < 2) return;
+            e.preventDefault();
+            n.poz.splice.apply(n.poz, [p.t ? i + 1 : i, p.t ? 0 : 1].concat(linie.map(noteZLinii)));
+            noteRysujPoz(i + linie.length - (p.t ? 0 : 1)); noteUpdate();
+        };
+        x.type = 'button'; x.innerHTML = '<i class="fas fa-times"></i>'; x.setAttribute('aria-label', '×');
+        x.onclick = function () { n.poz.splice(i, 1); if (!n.poz.length) n.poz.push({ t: '', z: false }); noteRysujPoz(); noteUpdate(); };
+        w.append(c, t, x);
+        box.appendChild(w);
+    });
+    if (skup !== undefined) {
+        var pole = box.querySelectorAll('input[type=text]')[skup];
+        if (pole) { pole.focus(); pole.setSelectionRange(pole.value.length, pole.value.length); }
+    }
 }
 
-function downloadNote() {
-    var t = document.getElementById('noteArea').value;
-    if (!t) return;
-    var blob = new Blob([t], { type: 'text/plain;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'notatka.txt';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+function noteZLinii(l) {
+    var m = l.trim().match(/^(?:[-*•]\s+)?(?:\[( |x|X)\]\s*)?(.*)$/);
+    return { t: m[2], z: /x/i.test(m[1] || '') };
 }
 
-function clearNote() {
-    var pole = document.getElementById('noteArea');
-    if (pole.value && !confirm(T('note_confirm', 'Wyczyścić notatkę?'))) return;
-    pole.value = '';
+function noteDodajPoz(gdzie) {
+    if (gdzie === undefined) gdzie = noteOtwarta.poz.length;
+    noteOtwarta.poz.splice(gdzie, 0, { t: '', z: false });
+    noteRysujPoz(gdzie);
     noteUpdate();
 }
+
+function noteUsunZrobione() {
+    noteOtwarta.poz = noteOtwarta.poz.filter(function (p) { return !p.z; });
+    if (!noteOtwarta.poz.length) noteOtwarta.poz.push({ t: '', z: false });
+    noteRysujPoz();
+    noteUpdate();
+}
+
+function noteZamien() {
+    var n = noteOtwarta;
+    if (n.typ === 'lista') { n.txt = noteTresc(n); n.poz = []; n.typ = 'tekst'; }
+    else {
+        n.poz = n.txt.split('\n').filter(function (l) { return l.trim(); }).map(noteZLinii);
+        if (!n.poz.length) n.poz.push({ t: '', z: false });
+        n.txt = ''; n.typ = 'lista';
+    }
+    noteRysuj();
+    if (!notePusta(n)) noteZapisz(n);
+}
+
+function noteUsun() {
+    var n = noteOtwarta;
+    if (notePusta(n)) return noteZamknij();
+    noteZapiszBaze(noteWczytaj().filter(function (x) { return x.id !== n.id; }));
+    noteUsunieta = n;
+    noteOtwarta = null;
+    document.getElementById('noteEdytor').hidden = true;
+    document.getElementById('noteSpisWidok').hidden = false;
+    noteSpis();
+    document.getElementById('noteCofnij').hidden = false;
+    clearTimeout(noteCofnijZegar);
+    noteCofnijZegar = setTimeout(function () { noteUsunieta = null; document.getElementById('noteCofnij').hidden = true; }, 10000);
+}
+
+function noteCofnij() {
+    clearTimeout(noteCofnijZegar);
+    document.getElementById('noteCofnij').hidden = true;
+    if (!noteUsunieta) return;
+    var baza = noteWczytaj();
+    baza.push(noteUsunieta);
+    noteZapiszBaze(baza);
+    noteUsunieta = null;
+    if (!noteOtwarta) noteSpis();
+}
+
+function noteKopiuj(btn) {
+    if (notePusta(noteOtwarta)) return;
+    maSkopiuj(noteCalosc(noteOtwarta));
+    var i = btn.querySelector('i');
+    i.className = 'fas fa-check';
+    setTimeout(function () { i.className = 'fas fa-copy'; }, 1400);
+}
+
+function notePlik(t, nazwa) {
+    // BOM i CRLF: Notatnik w Windows pokaże polskie litery i podział na linie
+    qrZapisz(new Blob(['\ufeff' + t.replace(/\r?\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }), nazwa);
+}
+function notePobierz() {
+    var n = noteOtwarta;
+    if (notePusta(n)) return;
+    var nazwa = ((n.tytul || '').trim() || noteCalosc(n).split('\n')[0]).replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ').trim().slice(0, 50).replace(/[. ]+$/, '');
+    notePlik(noteCalosc(n), (nazwa || 'notatka') + '.txt');
+}
+function notePobierzWszystkie() {
+    var t = noteWczytaj().sort(function (a, b) { return b.zm - a.zm; }).map(noteCalosc).join('\n\n----------------------------------------\n\n');
+    if (t) notePlik(t, 'notatki.txt');
+}
+
+function noteStart() {
+    // jednorazowe przeniesienie dotychczasowej notatki; starą kasujemy dopiero po udanym zapisie
+    try {
+        var stara = localStorage.getItem(NOTATKA_KLUCZ);
+        if (stara !== null) {
+            var baza = noteWczytaj();
+            if (stara.trim()) baza.push({ id: 'stara' + Date.now().toString(36), typ: 'tekst', tytul: '', txt: stara, poz: [], zm: Date.now() });
+            if (noteZapiszBaze(baza)) localStorage.removeItem(NOTATKA_KLUCZ);
+        }
+    } catch (e) {}
+    noteSpis();
+}
+
+function noteJezyk() {
+    if (!document.getElementById('noteSpisBox')) return;
+    if (noteOtwarta) { noteLicz(); document.getElementById('noteStan').textContent = ''; } else noteSpis();
+}
+
+// zmiana w drugiej karcie: odśwież spis, otwartej notatki nie ruszaj
+window.addEventListener('storage', function (e) { if (e.key === NOTATKI_KLUCZ && !noteOtwarta) noteSpis(); });
 
 /* --- KOLORY --- */
 
@@ -6269,14 +6530,7 @@ function qrUdostepnij() {
                 }
             } catch (e) {}
         }
-        var notatka = document.getElementById('noteArea');
-        if (notatka) {
-            try {
-                var zapisana = localStorage.getItem(NOTATKA_KLUCZ);
-                if (zapisana) notatka.value = zapisana;
-            } catch (e) {}
-            noteUpdate();
-        }
+        if (document.getElementById('noteArea')) noteStart();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gotowe);
     else gotowe();
