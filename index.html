@@ -1711,7 +1711,20 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
     cursor: pointer;
 }
 .pass-check input { width: 18px; height: 18px; accent-color: var(--primary-light); }
-.pass-strength { margin-top: 10px; font-size: 0.85rem; font-weight: 700; min-height: 20px; }
+.pass-output { display: block; line-height: 1.5; user-select: all; overflow-wrap: anywhere; } /* block: we flexie każdy kolorowy kawałek łamał się osobno */
+.pass-output .c { color: #7dd3fc; }
+.pass-output .z { color: var(--secondary); }
+.pass-output.slowa { word-break: normal; }
+.pass-typy { grid-template-columns: repeat(3, 1fr); }
+#miniapp-pass [hidden] { display: none; }
+.pass-akcje { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pass-akcje .ma-btn { margin-top: 0; padding: 11px 8px; }
+.pass-pasek { height: 8px; margin: 14px 0 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-surface); overflow: hidden; }
+.pass-pasek div { height: 100%; width: 0; transition: width 0.2s, background 0.2s; }
+.pass-strength { font-size: 0.85rem; font-weight: 700; min-height: 20px; }
+.pass-czas { min-height: 34px; margin: 2px 0 0; font-size: 0.8rem; color: var(--text-muted); }
+.pass-opcje-wiersz { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pass-opcje-wiersz .ma-select { width: 130px; }
 
 /* ── BMI ── */
 .bmi-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; }
@@ -2604,18 +2617,38 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
             <!-- PASSWORD GENERATOR -->
             <div class="mini-app" id="miniapp-pass">
                 <div class="ma-card ma-center">
-                    <div class="pass-output" id="passOutput" data-i18n="pass_click">Kliknij Generuj!</div>
-                    <button class="ma-copy-btn" onclick="copyPass()" id="passCopyBtn"><i class="fas fa-copy"></i> <span data-i18n="pass_copy">Kopiuj</span></button>
-                    <div class="ma-section-title" style="margin-top:20px;" data-i18n="pass_options">Opcje</div>
-                    <div class="pass-options">
-                        <div class="pass-opt-row"><label for="passLen"><span data-i18n="pass_len">Długość:</span> <strong id="passLenVal">16</strong></label><input type="range" min="6" max="64" value="16" oninput="document.getElementById('passLenVal').textContent=this.value" id="passLen"></div>
-                        <label class="pass-check"><input type="checkbox" id="passUpper" checked> <span data-i18n="pass_upper">Wielkie litery (A-Z)</span></label>
-                        <label class="pass-check"><input type="checkbox" id="passLower" checked> <span data-i18n="pass_lower">Małe litery (a-z)</span></label>
-                        <label class="pass-check"><input type="checkbox" id="passNum" checked> <span data-i18n="pass_num">Cyfry (0-9)</span></label>
-                        <label class="pass-check"><input type="checkbox" id="passSymbol" checked> <span data-i18n="pass_symbol">Znaki specjalne (!@#$...)</span></label>
+                    <div class="conv-tabs pass-typy" id="passTypy">
+                        <button class="conv-tab active" data-typ="slowa" onclick="passTyp('slowa')">💬 <span data-i18n="pass_t_slowa">Ze słów</span></button>
+                        <button class="conv-tab" data-typ="znaki" onclick="passTyp('znaki')">🔐 <span data-i18n="pass_t_znaki">Ze znaków</span></button>
+                        <button class="conv-tab" data-typ="pin" onclick="passTyp('pin')">🔢 PIN</button>
                     </div>
-                    <button class="ma-btn" onclick="generatePass()"><i class="fas fa-sync"></i> <span data-i18n="pass_generate">Generuj hasło</span></button>
+                    <div class="pass-output" id="passOutput" aria-live="polite"></div>
+                    <div class="pass-akcje">
+                        <button class="ma-btn" onclick="generatePass()"><i class="fas fa-sync"></i> <span data-i18n="pass_nowe">Nowe</span></button>
+                        <button class="ma-btn ma-btn-outline" onclick="copyPass()" id="passCopyBtn"><i class="fas fa-copy"></i> <span data-i18n="pass_copy">Kopiuj</span></button>
+                    </div>
+                    <div class="pass-pasek"><div id="passPasek"></div></div>
                     <div class="pass-strength" id="passStrength"></div>
+                    <p class="pass-czas" id="passCzas"></p>
+                    <div class="pass-options">
+                        <div data-pass="slowa">
+                            <div class="pass-opt-row"><label for="passIle"><span data-i18n="pass_ile">Liczba słów:</span> <strong id="passIleVal">7</strong></label><input type="range" min="4" max="10" value="7" id="passIle" oninput="generatePass()"></div>
+                            <div class="pass-opcje-wiersz"><label for="passSep" data-i18n="pass_sep">Między słowami</label><select class="ma-select" id="passSep" onchange="generatePass()"><option value="-">-</option><option value=".">.</option><option value="_">_</option><option value=" " data-i18n="pass_spacja">spacja</option><option value="" data-i18n="pass_nic">nic</option></select></div>
+                            <label class="pass-check"><input type="checkbox" id="passDuze" checked onchange="generatePass()"> <span data-i18n="pass_duze">Słowa z wielkiej litery</span></label>
+                            <label class="pass-check"><input type="checkbox" id="passLiczba" checked onchange="generatePass()"> <span data-i18n="pass_liczba">Dodaj dwie cyfry</span></label>
+                        </div>
+                        <div data-pass="znaki" hidden>
+                            <div class="pass-opt-row"><label for="passLen"><span data-i18n="pass_len">Długość:</span> <strong id="passLenVal">16</strong></label><input type="range" min="8" max="64" value="16" id="passLen" oninput="generatePass()"></div>
+                            <label class="pass-check"><input type="checkbox" id="passUpper" checked onchange="generatePass()"> <span data-i18n="pass_upper">Wielkie litery (A-Z)</span></label>
+                            <label class="pass-check"><input type="checkbox" id="passLower" checked onchange="generatePass()"> <span data-i18n="pass_lower">Małe litery (a-z)</span></label>
+                            <label class="pass-check"><input type="checkbox" id="passNum" checked onchange="generatePass()"> <span data-i18n="pass_num">Cyfry (0-9)</span></label>
+                            <label class="pass-check"><input type="checkbox" id="passSymbol" checked onchange="generatePass()"> <span data-i18n="pass_symbol">Znaki specjalne (!@#$...)</span></label>
+                            <label class="pass-check"><input type="checkbox" id="passPodobne" checked onchange="generatePass()"> <span data-i18n="pass_podobne">Bez znaków łatwych do pomylenia (0 O, 1 l I)</span></label>
+                        </div>
+                        <div data-pass="pin" hidden>
+                            <div class="pass-opt-row"><label for="passPin"><span data-i18n="pass_cyfr">Liczba cyfr:</span> <strong id="passPinVal">6</strong></label><input type="range" min="4" max="12" value="6" id="passPin" oninput="generatePass()"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -3743,8 +3776,8 @@ var i18n = {
         music_choose: 'Wybierz utwór',
         meme_hint: '…albo przeciągnij / wklej (Ctrl+V) zdjęcie, albo wybierz szablon:', meme_drag: 'Napisy możesz przesuwać palcem lub myszką.', meme_font: 'Czcionka', meme_upper: 'WIELKIE LITERY', meme_outline: 'Obrys liter', meme_mark: 'Podpis beagleapps.pl', meme_share: 'Udostępnij', meme_reset: 'Ułóż napisy od nowa', meme_top: 'Tekst górny', meme_bottom: 'Tekst dolny', meme_size: 'Rozmiar czcionki',
         meme_color: 'Kolor tekstu', meme_download: 'Pobierz Mema!', meme_upload: 'Wgraj zdjęcie lub wybierz szablon',
-        pass_click: 'Kliknij Generuj!', pass_copy: 'Kopiuj', pass_generate: 'Generuj hasło',
-        pass_options: 'Opcje', pass_len: 'Długość:', pass_upper: 'Wielkie litery (A-Z)',
+        pass_copy: 'Kopiuj', 
+        pass_t_slowa: 'Ze słów', pass_t_znaki: 'Ze znaków', pass_nowe: 'Nowe', pass_ile: 'Liczba słów:', pass_sep: 'Między słowami', pass_spacja: 'spacja', pass_nic: 'nic', pass_duze: 'Słowa z wielkiej litery', pass_liczba: 'Dodaj dwie cyfry', pass_podobne: 'Bez znaków łatwych do pomylenia (0 O, 1 l I)', pass_cyfr: 'Liczba cyfr:', pass_czas: 'Czas złamania przez szybki komputer:', pass_ulamek: 'mniej niż sekunda', pass_wieki: 'ponad milion lat', pass_pin: 'PIN wystarcza tylko tam, gdzie po kilku próbach następuje blokada — jak w telefonie czy na karcie.', pass_len: 'Długość:', pass_upper: 'Wielkie litery (A-Z)',
         pass_lower: 'Małe litery (a-z)', pass_num: 'Cyfry (0-9)', pass_symbol: 'Znaki specjalne (!@#$...)',
         bmi_height: 'Wzrost (cm)', bmi_weight: 'Waga (kg)', bmi_under: 'Niedowaga',
         bmi_norm: 'Norma', bmi_over: 'Nadwaga', bmi_obese: 'Otyłość',
@@ -3842,8 +3875,8 @@ var i18n = {
         music_choose: 'Pick a track',
         meme_hint: '…or drag / paste (Ctrl+V) a photo, or pick a template:', meme_drag: 'Drag the captions with your finger or mouse.', meme_font: 'Font', meme_upper: 'UPPERCASE', meme_outline: 'Text outline', meme_mark: 'beagleapps.pl signature', meme_share: 'Share', meme_reset: 'Reset caption positions', meme_top: 'Top text', meme_bottom: 'Bottom text', meme_size: 'Font size',
         meme_color: 'Text colour', meme_download: 'Download meme!', meme_upload: 'Upload a photo or pick a template',
-        pass_click: 'Hit Generate!', pass_copy: 'Copy', pass_generate: 'Generate password',
-        pass_options: 'Options', pass_len: 'Length:', pass_upper: 'Uppercase (A-Z)',
+        pass_copy: 'Copy', 
+        pass_t_slowa: 'Words', pass_t_znaki: 'Characters', pass_nowe: 'New', pass_ile: 'Number of words:', pass_sep: 'Between words', pass_spacja: 'space', pass_nic: 'nothing', pass_duze: 'Capitalise words', pass_liczba: 'Add two digits', pass_podobne: 'No look-alike characters (0 O, 1 l I)', pass_cyfr: 'Number of digits:', pass_czas: 'Time to crack with a fast computer:', pass_ulamek: 'less than a second', pass_wieki: 'over a million years', pass_pin: 'A PIN is enough only where a few wrong tries lock it — like a phone or a bank card.', pass_len: 'Length:', pass_upper: 'Uppercase (A-Z)',
         pass_lower: 'Lowercase (a-z)', pass_num: 'Digits (0-9)', pass_symbol: 'Symbols (!@#$...)',
         bmi_height: 'Height (cm)', bmi_weight: 'Weight (kg)', bmi_under: 'Underweight',
         bmi_norm: 'Normal', bmi_over: 'Overweight', bmi_obese: 'Obese',
@@ -3941,8 +3974,8 @@ var i18n = {
         music_choose: 'Titel wählen',
         meme_hint: '…oder Foto ziehen / einfügen (Strg+V) oder Vorlage wählen:', meme_drag: 'Texte mit Finger oder Maus verschieben.', meme_font: 'Schrift', meme_upper: 'GROSSBUCHSTABEN', meme_outline: 'Textumriss', meme_mark: 'Signatur beagleapps.pl', meme_share: 'Teilen', meme_reset: 'Texte neu anordnen', meme_top: 'Oberer Text', meme_bottom: 'Unterer Text', meme_size: 'Schriftgröße',
         meme_color: 'Textfarbe', meme_download: 'Meme herunterladen!', meme_upload: 'Bild hochladen oder Vorlage wählen',
-        pass_click: 'Auf Generieren tippen!', pass_copy: 'Kopieren', pass_generate: 'Passwort generieren',
-        pass_options: 'Optionen', pass_len: 'Länge:', pass_upper: 'Großbuchstaben (A-Z)',
+        pass_copy: 'Kopieren', 
+        pass_t_slowa: 'Wörter', pass_t_znaki: 'Zeichen', pass_nowe: 'Neu', pass_ile: 'Anzahl Wörter:', pass_sep: 'Zwischen Wörtern', pass_spacja: 'Leerzeichen', pass_nic: 'nichts', pass_duze: 'Wörter groß schreiben', pass_liczba: 'Zwei Ziffern anhängen', pass_podobne: 'Ohne ähnliche Zeichen (0 O, 1 l I)', pass_cyfr: 'Anzahl Ziffern:', pass_czas: 'Zeit zum Knacken mit einem schnellen Rechner:', pass_ulamek: 'weniger als eine Sekunde', pass_wieki: 'über eine Million Jahre', pass_pin: 'Eine PIN reicht nur dort, wo nach wenigen Versuchen gesperrt wird — wie bei Handy oder Bankkarte.', pass_len: 'Länge:', pass_upper: 'Großbuchstaben (A-Z)',
         pass_lower: 'Kleinbuchstaben (a-z)', pass_num: 'Ziffern (0-9)', pass_symbol: 'Sonderzeichen (!@#$...)',
         bmi_height: 'Größe (cm)', bmi_weight: 'Gewicht (kg)', bmi_under: 'Untergewicht',
         bmi_norm: 'Normal', bmi_over: 'Übergewicht', bmi_obese: 'Adipositas',
@@ -4040,7 +4073,7 @@ function switchLang(lang) {
         if (t[key] !== undefined) el.innerHTML = t[key];
     });
 
-    convJezyk(); generateQR();
+    convJezyk(); generateQR(); passJezyk();
     calcPokaz(); calcHistRysuj(); // przecinek albo kropka zależy od języka
 
     // Podpowiedzi w polach formularza — osobno, bo to atrybut, nie treść
@@ -5247,61 +5280,125 @@ document.addEventListener('keydown', function (e) {
 
 /* --- GENERATOR HASEŁ --- */
 
+/* Słowa bez polskich i niemieckich znaków, żeby hasło dało się wpisać na każdej klawiaturze.
+   Siłę liczymy z faktycznej długości listy, więc listy można swobodnie zmieniać. */
+var PASS_SLOWA = {
+    pl: 'agrest akord alarm album aleja altana ananas antena arbuz arena atlas atrament autobus awokado balkon balon banan barka barszcz basen bateria beczka beton bilard bilet biurko biuro blok bluza bochenek bocian boja bosman brama bransoleta broda brokat brzoza budka budzik bufet bukiet bulwar burak burza butelka cebula cement chata chleb chmura choinka chomik cukier cykada cyklon cyrk cytryna czajnik czapka czekolada czerwiec czosnek dach daktyl deska deszcz dolina domek dorsz drabina droga drzewo dukat dworzec dynia dywan dzban dzwon echo ekipa ekran emalia epoka etui fajka fala farba fasola ferie figa figura filar film filtr fiolet flaga flet foka fontanna fotel frytki futro galeria garnek gawron gepard gitara glina globus gniazdo gondola grabie granat groch grota gruszka grzyb guzik gwiazda gwizdek hamak harcerz harfa herbata hokej homar horyzont hotel hulajnoga humor igloo imbir indyk iskra jagoda jamnik jarmark jaskinia jawor jedwab jesion jezioro kabina kaczka kajak kaktus kalafior kalendarz kamera kamyk kanapa kanarek kapusta karetka karp karta karton karuzela kasztan kawa kefir kilof kino klamka klawisz klej klocek klucz kobra kociak kogut kokos kolacja kolano kolej kometa komin kompas kompot konewka koniczyna kopalnia koral korek korona kosiarka kosmos kostka koszyk kotlet kotwica krab kran krawat kreda kredka krokodyl krokus kropka krowa kubek kukurydza kurtka kwiat labirynt lalka lampa lampart latarnia latawiec lawenda lawina lekarz lemur leszcz lilia limonka lina lipiec listek listopad lizak lodowiec lody lornetka lotnia lotnisko lusterko magnes magnolia makaron makieta maliny mandarynka mango mapa marchew marmur maska maszt materac meduza melodia melon metro mewa miasto migawka miska mleko modrzew mokasyn moneta monitor morela morze most motor motyl mrok mucha muffin muszla muzeum muzyka namiot nasiona niebo nitka nora notes nurek nuta obiad obraz ocean ogon ogrodnik ogrzewacz okno okulary olbrzym oliwka opona orbita orkiestra orzech osika ostryga owca owies owoc paczka pajac palma panda papier papryka papuga parasol park parowiec pasek pasieka pastel patelnia patyk paw pelikan perkusja peron piasek piec piernik pies pietruszka pilot pingwin piorun pirat pisak piwnica pizza plakat planeta plecak plener plusz poduszka pogoda pokrywka polana pomidor poranek portfel potok powiew poziomka prom prysznic pstrak ptak puchar pudel puzzle pyton rabarbar radar radio rakieta rama ranek rejs rekin renifer robot rodzynek rogalik rolka rondo ropucha rosa rower rubin ryba rycerz rynek rysunek saksofon salon samolot sanki sarna satelita scena schody sekret sernik siano sikorka silnik skakanka skarb skarpeta sklep skok skowronek skrzat skuter smok smoking sofa sok sopel sosna sowa spacer spodek statek stokrotka strumyk struna strych sufit surfer suszarka sweter sygnet syrena szafa szafir szalik szarlotka szelki sznurek szpinak szuflada szyba szyszka tablica taczka talerz tama tancerz tapeta tarcza tarka tartak teatr teczka telefon tenis terminal termos tort traktor trampolina tramwaj trawa trawnik trzcina tulipan tunel turban turkus turysta tygrys tytan uchwyt ulica urlop wachlarz wafel wagon wakacje walizka wanilia warkocz warsztat wata wazon wiadro wiatr wiatrak widelec wieloryb wiersz wierzba winda winogrono wiolonczela wioska wiosna witamina wodospad wulkan wyspa zabawka zachwyt zagadka zagroda zamek zatoka zebra zegar zenit zeszyt zima zlew zorza zupa zwrotka',
+    en: 'acorn actor album alley almond amber anchor anvil apple apron arrow aspen atlas attic autumn avocado badger bagel bakery balloon bamboo banana banjo barley barrel basil basket beach beacon beaver bench berry bicycle biscuit blanket blossom bonfire border bottle boulder bracelet branch bread breeze brick bridge bronze brush bubble bucket buffalo butter button cabin cactus camel camera campus canary candle canoe canvas canyon captain caramel carbon carpet carrot castle cedar cello cement chalk cherry chess chimney cinema circle circus clover cobalt coconut coffee comet compass copper coral corner cotton cousin cradle crater crayon cricket crystal curtain cushion dagger daisy dancer desert diamond dolphin donkey dragon drawer drizzle drum eagle earth easel echo eclipse elbow elephant ember emerald engine falcon farmer feather fern ferry fiddle flag flame flute forest fossil fountain fox freckle frost galaxy garden garlic gazelle giant ginger giraffe glacier glove goblet granite grape gravel guitar hammer hammock harbor harvest hazel hedge helmet heron hiker honey horizon hotel iceberg igloo indigo island ivory jacket jaguar jasmine jelly jigsaw jungle kayak kettle kingdom kitchen kitten koala ladder lagoon lantern laptop lavender lemon leopard library lily linen lizard lobster locket lotus lumber magnet mango maple marble market meadow melon mermaid meteor mirror mitten monkey morning mosaic mountain muffin museum mustard napkin nectar needle nickel noodle nutmeg oasis ocean olive onion opal orange orbit orchard orchid otter owl oyster paddle palace panda panther papaya paper parade parrot pasta peach peanut pebble pelican pencil penguin pepper piano pickle picnic pigeon pillow pilot pine pirate planet plum pocket poem pony poppy potato prairie puddle pumpkin puppet puzzle rabbit raccoon radio rainbow raisin raven ribbon river rocket rooster ruby saddle saffron sailor salmon sandal sapphire satin saturn scarf school scooter seagull shadow shelter silver skater smoke snail snow soccer spider spinach spoon squirrel stable statue stream summer sunset swan sweater table teapot temple thunder ticket tiger timber toast tomato tornado tower tractor trumpet tulip tunnel turtle umbrella unicorn valley vanilla velvet village violet violin volcano waffle wagon walnut walrus water whale wheat whistle willow window winter wizard yogurt zebra zeppelin',
+    de: 'abend acker adler ahorn album allee ameise ampel amsel ananas anker antenne apfel arena atlas auster bach backofen balkon ballon banane bank beere berg besen biber biene bild birke birne blatt blitz blume boot brett brezel brief brille brot brunnen buch bucht burg butter dach dachs dame dampf daumen decke delfin diamant distel donner dorf drache dschungel eiche eimer eis elefant elster engel ente erbse erde esel eule fackel faden fahne falke farbe feder feige feld felsen fenster feuer fichte fink fisch flasche flieder flocke floh flora fluss forelle forst foto frosch fuchs gabel galaxie gans garten gebirge geige gepard gewitter giraffe gitarre glas globus glocke gold granit gras grille gurke hafen hafer hagel hahn hai halle hammer hamster handschuh harfe hase haus hecht heft helm hemd herbst herd hering hirsch honig hose hotel hummel hund hut igel insel jacke jaguar januar juwel kabel kaffee kaktus kamel kamera kamin kanal kanu kappe karotte karte kastanie kasten katze kegel keks keller kerze kessel kiefer kirsche kissen kiste klavier klee kleid koala koffer kohle kokos komet kompass konzert korb korken krabbe kragen kranich kreide kreis krone kuchen kugel lachs lager lampe landkarte laterne laub lavendel leiter lerche libelle licht lilie linde linse lupe magnet mandel mango mantel marder markt marmor maske mauer maus meer meise melone messing metall milch minze mond moor moos motor muschel museum musik nadel nagel nashorn nebel nelke nest netz nudel nuss oase ofen olive onkel oper orange orgel orkan otter paket palast palme panda panther papagei papier pappel paprika park pelikan perle petersilie pfanne pfau pfeffer pferd pfirsich pflaume pilot pilz pinguin pinsel pirat planet platane post puder pullover pumpe puppe quelle rabe radio rakete rand raupe regal regen reh reifen reis rettich ring robbe rose rosine rubin rucksack ruder safran saft salat salz sand sandale saphir sattel saturn schach schaf schal schatten schere schiff schild schinken schlange schnee schokolade schule schwalbe schwan segel seide seife senf silber sofa sommer sonne spargel spatz specht spiegel spinat spinne stadt stein stern stiefel storch strand strom stuhl sturm suppe tafel tanne tante tasche tasse taube teddy tee teich teller tempel teppich theater tiger tisch tomate topf torte traktor traube treppe trommel tulpe tunnel turm ufer uhr vanille vase veilchen vogel vulkan waffel wagen wal wald walnuss wanne wasser weide weizen welle wiese wind winter wolf wolke wurzel zahn zaun zebra zelt ziege zimt zitrone zoo zucker zug zwerg zwiebel'
+};
+var PASS_KLUCZ = 'beagle-hasla'; // zapisujemy tylko ustawienia, nigdy samego hasła
+var PASS_POLA = ['passIle', 'passSep', 'passDuze', 'passLiczba', 'passLen', 'passUpper', 'passLower', 'passNum', 'passSymbol', 'passPodobne', 'passPin'];
+var passRodzaj = 'slowa', passHaslo = '', passJezykHasla = null;
+
+// Liczba 0…n−1 z losowości kryptograficznej; odrzucenie końcówki zakresu daje każdej równą szansę
+function passLosuj(n) {
+    var b = new Uint32Array(1), granica = Math.floor(4294967296 / n) * n;
+    do { crypto.getRandomValues(b); } while (b[0] >= granica);
+    return b[0] % n;
+}
+function passZ(zbior) { return zbior[passLosuj(zbior.length)]; }
+
+function passTyp(typ) {
+    passRodzaj = typ;
+    document.querySelectorAll('#passTypy .conv-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.typ === typ); });
+    document.querySelectorAll('#miniapp-pass [data-pass]').forEach(function (g) { g.hidden = g.dataset.pass !== typ; });
+    generatePass();
+}
+
 function generatePass() {
-    var dlugosc = parseInt((document.getElementById('passLenVal') || {}).textContent, 10) || 16;
-    var zestawy = [];
-    if (document.getElementById('passUpper').checked) zestawy.push('ABCDEFGHJKLMNPQRSTUVWXYZ');
-    if (document.getElementById('passLower').checked) zestawy.push('abcdefghijkmnopqrstuvwxyz');
-    if (document.getElementById('passNum').checked) zestawy.push('23456789');
-    if (document.getElementById('passSymbol').checked) zestawy.push('!@#$%^&*()-_=+[]{};:,.?');
+    function el(id) { return document.getElementById(id); }
+    ['passIle', 'passLen', 'passPin'].forEach(function (id) { el(id + 'Val').textContent = el(id).value; });
+    var bity = 0, i, wynik = el('passOutput');
+    passHaslo = '';
+    passJezykHasla = currentLang;
 
-    var wynik = document.getElementById('passOutput');
-    if (zestawy.length === 0) {
-        wynik.textContent = T('pass_pick_set', 'Zaznacz przynajmniej jeden rodzaj znaków');
-        document.getElementById('passStrength').textContent = '';
-        return;
+    if (passRodzaj === 'slowa') {
+        var lista = (PASS_SLOWA[currentLang] || PASS_SLOWA.pl).split(' '), czesci = [];
+        for (i = 0; i < +el('passIle').value; i++) {
+            var w = passZ(lista);
+            czesci.push(el('passDuze').checked ? w.charAt(0).toUpperCase() + w.slice(1) : w);
+            bity += Math.log2(lista.length);
+        }
+        if (el('passLiczba').checked) { czesci.push(String(10 + passLosuj(90))); bity += Math.log2(90); }
+        passHaslo = czesci.join(el('passSep').value);
+    } else if (passRodzaj === 'pin') {
+        for (i = 0; i < +el('passPin').value; i++) passHaslo += passLosuj(10);
+        bity = passHaslo.length * Math.log2(10);
+    } else {
+        var bez = el('passPodobne').checked, dl = +el('passLen').value, zestawy = [];
+        if (el('passUpper').checked) zestawy.push(bez ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+        if (el('passLower').checked) zestawy.push(bez ? 'abcdefghijkmnopqrstuvwxyz' : 'abcdefghijklmnopqrstuvwxyz');
+        if (el('passNum').checked) zestawy.push(bez ? '23456789' : '0123456789');
+        if (el('passSymbol').checked) zestawy.push('!@#$%^&*()-_=+[]{};:,.?');
+        if (zestawy.length) {
+            // losujemy całość tak długo, aż trafi się coś z każdego zestawu — bez wymuszania miejsc
+            var wszystkie = zestawy.join('');
+            do {
+                passHaslo = '';
+                for (i = 0; i < dl; i++) passHaslo += passZ(wszystkie);
+            } while (!zestawy.every(function (z) { return passHaslo.split('').some(function (c) { return z.indexOf(c) !== -1; }); }));
+            bity = dl * Math.log2(wszystkie.length);
+        }
     }
 
-    // losowość z crypto, nie z Math.random — to ma być hasło, nie ozdoba
-    var wszystkie = zestawy.join('');
-    var bufor = new Uint32Array(dlugosc);
-    (window.crypto || window.msCrypto).getRandomValues(bufor);
+    wynik.className = 'pass-output' + (passRodzaj === 'slowa' ? ' slowa' : '');
+    wynik.textContent = passHaslo ? '' : T('pass_pick_set', 'Zaznacz przynajmniej jeden rodzaj znaków');
+    if (passRodzaj === 'pin') wynik.textContent = passHaslo;
+    else (passHaslo.match(/[A-Za-z]+|[0-9]+|[^A-Za-z0-9]+/g) || []).forEach(function (kaw) { // cyfry i znaki w innym kolorze
+        var sp = document.createElement('span');
+        sp.className = /[A-Za-z]/.test(kaw) ? '' : /[0-9]/.test(kaw) ? 'c' : 'z';
+        sp.textContent = kaw;
+        wynik.appendChild(sp);
+    });
+    el('passCopyBtn').disabled = !passHaslo;
+    passOcen(bity);
+    passZapisz();
+}
 
-    var znaki = [];
-    // po jednym znaku z każdego wybranego zestawu, żeby hasło faktycznie
-    // spełniało zaznaczone warunki, a nie tylko statystycznie
-    for (var z = 0; z < zestawy.length && z < dlugosc; z++) {
-        znaki.push(zestawy[z].charAt(bufor[z] % zestawy[z].length));
-    }
-    for (var i = znaki.length; i < dlugosc; i++) {
-        znaki.push(wszystkie.charAt(bufor[i] % wszystkie.length));
-    }
-    // przetasowanie, żeby wymuszone znaki nie siedziały zawsze na początku
-    var mieszaj = new Uint32Array(znaki.length);
-    (window.crypto || window.msCrypto).getRandomValues(mieszaj);
-    for (var j = znaki.length - 1; j > 0; j--) {
-        var m = mieszaj[j] % (j + 1);
-        var tmp = znaki[j]; znaki[j] = znaki[m]; znaki[m] = tmp;
-    }
-
-    var haslo = znaki.join('');
-    wynik.textContent = haslo;
-
-    var entropia = Math.round(dlugosc * Math.log2(wszystkie.length));
-    var moc = document.getElementById('passStrength');
-    var etykieta = entropia < 50 ? T('pass_weak', 'Słabe')
-        : entropia < 80 ? T('pass_medium', 'Dobre')
-        : T('pass_strong', 'Bardzo mocne');
-    var kolor = entropia < 50 ? '#ef4444' : entropia < 80 ? '#f59e0b' : '#10b981';
-    moc.textContent = etykieta + ' · ~' + entropia + ' bit';
+function passOcen(bity) {
+    var moc = document.getElementById('passStrength'), czas = document.getElementById('passCzas'), pasek = document.getElementById('passPasek');
+    var kolor = bity < 60 ? '#ef4444' : bity < 80 ? '#f59e0b' : '#10b981';
+    pasek.style.width = Math.min(100, bity) + '%';
+    pasek.style.background = kolor;
     moc.style.color = kolor;
+    if (!bity) { moc.textContent = czas.textContent = ''; return; }
+    moc.textContent = bity < 60 ? T('pass_weak', 'Słabe') : bity < 80 ? T('pass_medium', 'Dobre') : T('pass_strong', 'Bardzo mocne');
+    if (passRodzaj === 'pin') { czas.textContent = T('pass_pin', ''); return; }
+    // średnio trzeba sprawdzić połowę możliwości; 10 miliardów prób na sekundę
+    var s = Math.pow(2, bity - 1) / 1e10, lata = s / 31557600, t;
+    if (s < 1) t = T('pass_ulamek', 'mniej niż sekunda');
+    else if (lata > 1e6) t = T('pass_wieki', 'ponad milion lat');
+    else {
+        var j = [['year', 31557600], ['day', 86400], ['hour', 3600], ['minute', 60], ['second', 1]].find(function (x) { return s >= x[1]; });
+        var ile = Math.floor(s / j[1]);
+        if (ile >= 100) ile = Number(ile.toPrecision(1));
+        try { t = '~' + new Intl.NumberFormat(currentLang, { style: 'unit', unit: j[0], unitDisplay: 'long' }).format(ile); } catch (e) { t = '~' + ile + ' ' + j[0]; }
+    }
+    czas.textContent = T('pass_czas', 'Czas złamania przez szybki komputer:') + ' ' + t;
 }
 
-function copyPass() {
-    var t = document.getElementById('passOutput').textContent;
-    if (!t || t === T('pass_click', 'Kliknij Generuj!')) return;
-    maSkopiuj(t, document.getElementById('passCopyBtn'));
+function passZapisz() {
+    var u = { typ: passRodzaj };
+    PASS_POLA.forEach(function (id) { var e = document.getElementById(id); u[id] = e.type === 'checkbox' ? e.checked : e.value; });
+    try { localStorage.setItem(PASS_KLUCZ, JSON.stringify(u)); } catch (e) {}
 }
+
+function passWczytaj() {
+    var u = null;
+    try { u = JSON.parse(localStorage.getItem(PASS_KLUCZ)); } catch (e) {}
+    if (u) PASS_POLA.forEach(function (id) {
+        var e = document.getElementById(id);
+        if (u[id] === undefined) return;
+        if (e.type === 'checkbox') e.checked = u[id]; else e.value = u[id];
+    });
+    passTyp(u && ['slowa', 'znaki', 'pin'].indexOf(u.typ) !== -1 ? u.typ : 'slowa');
+}
+
+// Po zmianie języka losujemy z listy w nowym języku
+function passJezyk() { if (passJezykHasla && passJezykHasla !== currentLang) generatePass(); }
+
+function copyPass() { if (passHaslo) maSkopiuj(passHaslo, document.getElementById('passCopyBtn')); }
 
 /* --- BMI --- */
 
@@ -6154,6 +6251,7 @@ function qrUdostepnij() {
         }
         calcPokaz();
         calcHistRysuj();
+        if (document.getElementById('passOutput')) passWczytaj();
         if (document.getElementById('qrPreview')) {
             document.getElementById('qrKopiujBtn').hidden = !(navigator.clipboard && window.ClipboardItem);
             var moze = false;
