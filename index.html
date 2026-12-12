@@ -1729,11 +1729,13 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 }
 
 /* ── konwerter ── */
-.conv-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.conv-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; }
+@media (max-width: 480px) { .conv-tabs { grid-template-columns: repeat(3, 1fr); } }
 .conv-tab {
-    flex: 1 1 auto;
-    min-height: 44px;
-    padding: 8px 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 6px 2px;
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--bg-surface);
@@ -1744,6 +1746,14 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
     cursor: pointer;
     transition: var(--transition);
 }
+.conv-tab span { font-size: 0.74rem; }
+.conv-srodek { display: flex; justify-content: center; gap: 8px; }
+.conv-srodek .ma-copy-btn { min-height: 44px; }
+.conv-lista { margin-top: 16px; border-top: 1px solid var(--border); }
+.conv-lista button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 6px 8px; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text-secondary); font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; transition: var(--transition); }
+.conv-lista button:hover { background: var(--bg-card-hover); }
+.conv-lista button.active { background: rgba(245,166,35,0.12); }
+.conv-lista strong { color: var(--text-primary); font-size: 0.95rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .conv-tab:hover { color: var(--text-primary); }
 .conv-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 .conv-body { display: flex; flex-direction: column; gap: 10px; }
@@ -2611,16 +2621,28 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
             <div class="mini-app" id="miniapp-conv">
                 <div class="ma-card">
                     <div class="conv-tabs" id="convTabs">
-                        <button class="conv-tab active" onclick="setConvType('temp',this)">🌡️ <span data-i18n="conv_temp">Temperatura</span></button>
-                        <button class="conv-tab" onclick="setConvType('weight',this)">⚖️ <span data-i18n="conv_weight">Waga</span></button>
-                        <button class="conv-tab" onclick="setConvType('length',this)">📏 <span data-i18n="conv_length">Długość</span></button>
-                        <button class="conv-tab" onclick="setConvType('speed',this)">🚀 <span data-i18n="conv_speed">Prędkość</span></button>
+                        <button class="conv-tab active" data-typ="temp" onclick="setConvType('temp')">🌡️ <span data-i18n="conv_temp">Temperatura</span></button>
+                        <button class="conv-tab" data-typ="weight" onclick="setConvType('weight')">⚖️ <span data-i18n="conv_weight">Waga</span></button>
+                        <button class="conv-tab" data-typ="length" onclick="setConvType('length')">📏 <span data-i18n="conv_length">Długość</span></button>
+                        <button class="conv-tab" data-typ="speed" onclick="setConvType('speed')">🚀 <span data-i18n="conv_speed">Prędkość</span></button>
+                        <button class="conv-tab" data-typ="area" onclick="setConvType('area')">🟩 <span data-i18n="conv_area">Powierzchnia</span></button>
+                        <button class="conv-tab" data-typ="volume" onclick="setConvType('volume')">🥛 <span data-i18n="conv_volume">Objętość</span></button>
+                        <button class="conv-tab" data-typ="time" onclick="setConvType('time')">⏳ <span data-i18n="conv_time">Czas</span></button>
+                        <button class="conv-tab" data-typ="data" onclick="setConvType('data')">💾 <span data-i18n="conv_data">Dane</span></button>
+                        <button class="conv-tab" data-typ="energy" onclick="setConvType('energy')">🔥 <span data-i18n="conv_energy">Energia</span></button>
+                        <button class="conv-tab" data-typ="power" onclick="setConvType('power')">🐎 <span data-i18n="conv_power">Moc</span></button>
+                        <button class="conv-tab" data-typ="pressure" onclick="setConvType('pressure')">🎈 <span data-i18n="conv_pressure">Ciśnienie</span></button>
+                        <button class="conv-tab" data-typ="fuel" onclick="setConvType('fuel')">⛽ <span data-i18n="conv_fuel">Spalanie</span></button>
                     </div>
                     <div class="conv-body">
-                        <div class="conv-row"><input type="number" class="ma-input" id="convFrom" aria-label="Wartość do przeliczenia" data-i18n-aria="aria_conv_from" placeholder="Wpisz wartość" data-i18n-ph="conv_value_ph" oninput="doConvert()"><select class="ma-select" id="convFromUnit" aria-label="Jednostka wejściowa" data-i18n-aria="aria_conv_from_unit" onchange="doConvert()"></select></div>
-                        <div style="text-align:center;font-size:1.5rem;color:var(--secondary);">⇅</div>
-                        <div class="conv-row"><input type="number" class="ma-input" id="convTo" aria-label="Wynik" data-i18n-aria="aria_conv_to" readonly placeholder="Wynik" data-i18n-ph="conv_result_ph"><select class="ma-select" id="convToUnit" aria-label="Jednostka wynikowa" data-i18n-aria="aria_conv_to_unit" onchange="doConvert()"></select></div>
+                        <div class="conv-row"><input type="text" inputmode="decimal" autocomplete="off" class="ma-input" id="convFrom" aria-label="Wartość do przeliczenia" data-i18n-aria="aria_conv_from" placeholder="Wpisz wartość" data-i18n-ph="conv_value_ph" oninput="doConvert()" onfocus="this.select()"><select class="ma-select" id="convFromUnit" aria-label="Jednostka wejściowa" data-i18n-aria="aria_conv_from_unit" onchange="doConvert()"></select></div>
+                        <div class="conv-srodek">
+                            <button class="ma-copy-btn" onclick="convZamien()"><i class="fas fa-exchange-alt fa-rotate-90"></i> <span data-i18n="conv_swap">Zamień jednostki</span></button>
+                            <button class="ma-copy-btn" onclick="convKopiuj(this)" aria-label="Kopiuj wynik" data-i18n-aria="aria_calc_copy"><i class="fas fa-copy"></i> <span data-i18n="pass_copy">Kopiuj</span></button>
+                        </div>
+                        <div class="conv-row"><input type="text" inputmode="decimal" autocomplete="off" class="ma-input" id="convTo" aria-label="Wynik" data-i18n-aria="aria_conv_to" placeholder="Wynik" data-i18n-ph="conv_result_ph" oninput="doConvert(true)" onfocus="this.select()"><select class="ma-select" id="convToUnit" aria-label="Jednostka wynikowa" data-i18n-aria="aria_conv_to_unit" onchange="doConvert()"></select></div>
                     </div>
+                    <div class="conv-lista" id="convLista"></div>
                 </div>
             </div>
 
@@ -3678,7 +3700,7 @@ var i18n = {
         bmi_height: 'Wzrost (cm)', bmi_weight: 'Waga (kg)', bmi_under: 'Niedowaga',
         bmi_norm: 'Norma', bmi_over: 'Nadwaga', bmi_obese: 'Otyłość',
         conv_weight: 'Waga', conv_length: 'Długość', conv_speed: 'Prędkość',
-        conv_value_ph: 'Wpisz wartość', conv_result_ph: 'Wynik',
+        conv_area: 'Powierzchnia', conv_volume: 'Objętość', conv_time: 'Czas', conv_data: 'Dane', conv_energy: 'Energia', conv_power: 'Moc', conv_pressure: 'Ciśnienie', conv_fuel: 'Spalanie', conv_swap: 'Zamień jednostki', conv_value_ph: 'Wpisz wartość', conv_result_ph: 'Wynik',
         timer_lap: 'Okrążenie', timer_countdown: 'Minutnik', timer_reset: 'Reset', timer_sound: 'Dźwięk na koniec', timer_again: 'Jeszcze raz', timer_mute: 'Dotknij gdziekolwiek, żeby wyciszyć.', note_chars: 'znaków', note_copy: 'Kopiuj', note_ph: 'Zacznij pisać...',
         aria_volume: 'Głośność', aria_prev: 'Poprzedni utwór', aria_play: 'Odtwórz / pauza', aria_next: 'Następny utwór', aria_col_white: 'Biały', aria_col_black: 'Czarny', aria_col_red: 'Czerwony', aria_col_gold: 'Złoty', aria_col_green: 'Zielony', aria_col_blue: 'Błękitny', aria_conv_from: 'Wartość do przeliczenia', aria_conv_from_unit: 'Jednostka wejściowa', aria_conv_to: 'Wynik', aria_conv_to_unit: 'Jednostka wynikowa', aria_note: 'Treść notatki', aria_note_clear: 'Wyczyść notatkę', aria_color: 'Wybierz kolor', aria_copy_hex: 'Kopiuj HEX', aria_copy_rgb: 'Kopiuj RGB', aria_copy_hsl: 'Kopiuj HSL', aria_qr_size: 'Rozmiar kodu QR', aria_qr_color: 'Kolor kodu QR', aria_typing: 'Pole do przepisywania tekstu', aria_up: 'W górę', aria_down: 'W dół', aria_left: 'W lewo', aria_right: 'W prawo',
         color_clear: 'wyczyść',
@@ -3777,7 +3799,7 @@ var i18n = {
         bmi_height: 'Height (cm)', bmi_weight: 'Weight (kg)', bmi_under: 'Underweight',
         bmi_norm: 'Normal', bmi_over: 'Overweight', bmi_obese: 'Obese',
         conv_weight: 'Weight', conv_length: 'Length', conv_speed: 'Speed',
-        conv_value_ph: 'Enter a value', conv_result_ph: 'Result',
+        conv_area: 'Area', conv_volume: 'Volume', conv_time: 'Time', conv_data: 'Data', conv_energy: 'Energy', conv_power: 'Power', conv_pressure: 'Pressure', conv_fuel: 'Fuel use', conv_swap: 'Swap units', conv_value_ph: 'Enter a value', conv_result_ph: 'Result',
         timer_lap: 'Lap', timer_countdown: 'Timer', timer_reset: 'Reset', timer_sound: 'Sound at the end', timer_again: 'Again', timer_mute: 'Tap anywhere to mute.', note_chars: 'characters', note_copy: 'Copy', note_ph: 'Start typing...',
         aria_volume: 'Volume', aria_prev: 'Previous track', aria_play: 'Play / pause', aria_next: 'Next track', aria_col_white: 'White', aria_col_black: 'Black', aria_col_red: 'Red', aria_col_gold: 'Gold', aria_col_green: 'Green', aria_col_blue: 'Sky blue', aria_conv_from: 'Value to convert', aria_conv_from_unit: 'Input unit', aria_conv_to: 'Result', aria_conv_to_unit: 'Output unit', aria_note: 'Note text', aria_note_clear: 'Clear note', aria_color: 'Pick a colour', aria_copy_hex: 'Copy HEX', aria_copy_rgb: 'Copy RGB', aria_copy_hsl: 'Copy HSL', aria_qr_size: 'QR code size', aria_qr_color: 'QR code colour', aria_typing: 'Typing field', aria_up: 'Up', aria_down: 'Down', aria_left: 'Left', aria_right: 'Right',
         color_clear: 'clear',
@@ -3875,8 +3897,8 @@ var i18n = {
         pass_lower: 'Kleinbuchstaben (a-z)', pass_num: 'Ziffern (0-9)', pass_symbol: 'Sonderzeichen (!@#$...)',
         bmi_height: 'Größe (cm)', bmi_weight: 'Gewicht (kg)', bmi_under: 'Untergewicht',
         bmi_norm: 'Normal', bmi_over: 'Übergewicht', bmi_obese: 'Adipositas',
-        conv_weight: 'Gewicht', conv_length: 'Länge', conv_speed: 'Geschwindigkeit',
-        conv_value_ph: 'Wert eingeben', conv_result_ph: 'Ergebnis',
+        conv_weight: 'Gewicht', conv_length: 'Länge', conv_speed: 'Tempo',
+        conv_area: 'Fläche', conv_volume: 'Volumen', conv_time: 'Zeit', conv_data: 'Daten', conv_energy: 'Energie', conv_power: 'Leistung', conv_pressure: 'Druck', conv_fuel: 'Verbrauch', conv_swap: 'Einheiten tauschen', conv_value_ph: 'Wert eingeben', conv_result_ph: 'Ergebnis',
         timer_lap: 'Runde', timer_countdown: 'Timer', timer_reset: 'Zurücksetzen', timer_sound: 'Ton am Ende', timer_again: 'Nochmal', timer_mute: 'Zum Stummschalten irgendwo tippen.', note_chars: 'Zeichen', note_copy: 'Kopieren', note_ph: 'Schreib los...',
         aria_volume: 'Lautstärke', aria_prev: 'Vorheriger Titel', aria_play: 'Abspielen / Pause', aria_next: 'Nächster Titel', aria_col_white: 'Weiß', aria_col_black: 'Schwarz', aria_col_red: 'Rot', aria_col_gold: 'Gold', aria_col_green: 'Grün', aria_col_blue: 'Himmelblau', aria_conv_from: 'Umzurechnender Wert', aria_conv_from_unit: 'Ausgangseinheit', aria_conv_to: 'Ergebnis', aria_conv_to_unit: 'Zieleinheit', aria_note: 'Notiztext', aria_note_clear: 'Notiz löschen', aria_color: 'Farbe wählen', aria_copy_hex: 'HEX kopieren', aria_copy_rgb: 'RGB kopieren', aria_copy_hsl: 'HSL kopieren', aria_qr_size: 'QR-Code-Größe', aria_qr_color: 'QR-Code-Farbe', aria_typing: 'Tippfeld', aria_up: 'Hoch', aria_down: 'Runter', aria_left: 'Links', aria_right: 'Rechts',
         color_clear: 'leeren',
@@ -3969,6 +3991,7 @@ function switchLang(lang) {
         if (t[key] !== undefined) el.innerHTML = t[key];
     });
 
+    convJezyk();
     calcPokaz(); calcHistRysuj(); // przecinek albo kropka zależy od języka
 
     // Podpowiedzi w polach formularza — osobno, bo to atrybut, nie treść
@@ -5254,49 +5277,144 @@ function calcBMI() {
 
 /* --- KONWERTER --- */
 
+/* Jednostka: [symbol, ile to jednostek bazowych, nazwa PL, EN, DE]. Symbol jest zarazem identyfikatorem;
+   gdy w danym języku wygląda inaczej, szósty element podaje zapis [PL, EN, DE].
+   Pierwsze dwie jednostki są domyślną parą. Temperatura i spalanie mają własne wzory w convLicz(). */
 var KONWERSJE = {
-    // wszystko przeliczamy przez jednostkę bazową danego typu
-    temp: { jednostki: ['°C', '°F', 'K'] },
-    weight: { jednostki: ['kg', 'g', 'lb', 'oz', 't'], doBazy: { kg: 1, g: 0.001, lb: 0.45359237, oz: 0.028349523, t: 1000 } },
-    length: { jednostki: ['m', 'km', 'cm', 'mm', 'mi', 'ft', 'in'], doBazy: { m: 1, km: 1000, cm: 0.01, mm: 0.001, mi: 1609.344, ft: 0.3048, in: 0.0254 } },
-    speed: { jednostki: ['km/h', 'm/s', 'mph', 'kn'], doBazy: { 'km/h': 1, 'm/s': 3.6, mph: 1.609344, kn: 1.852 } }
+    temp: [['°C', 0, 'Celsjusz', 'Celsius', 'Celsius'], ['°F', 0, 'Fahrenheit', 'Fahrenheit', 'Fahrenheit'], ['K', 0, 'kelwin', 'kelvin', 'Kelvin']],
+    weight: [['kg', 1, 'kilogram', 'kilogram', 'Kilogramm'], ['lb', 0.45359237, 'funt', 'pound', 'Pfund (lb)'], ['g', 0.001, 'gram', 'gram', 'Gramm'], ['dag', 0.01, 'dekagram', 'decagram', 'Dekagramm'],
+        ['mg', 1e-6, 'miligram', 'milligram', 'Milligramm'], ['oz', 0.028349523125, 'uncja', 'ounce', 'Unze'], ['t', 1000, 'tona', 'tonne', 'Tonne']],
+    length: [['cm', 0.01, 'centymetr', 'centimetre', 'Zentimeter'], ['in', 0.0254, 'cal', 'inch', 'Zoll'], ['mm', 0.001, 'milimetr', 'millimetre', 'Millimeter'], ['m', 1, 'metr', 'metre', 'Meter'],
+        ['km', 1000, 'kilometr', 'kilometre', 'Kilometer'], ['ft', 0.3048, 'stopa', 'foot', 'Fuß'], ['yd', 0.9144, 'jard', 'yard', 'Yard'], ['mi', 1609.344, 'mila', 'mile', 'Meile'], ['nmi', 1852, 'mila morska', 'nautical mile', 'Seemeile']],
+    speed: [['km/h', 1, 'kilometr na godzinę', 'kilometre per hour', 'Kilometer pro Stunde'], ['mph', 1.609344, 'mila na godzinę', 'mile per hour', 'Meile pro Stunde'], ['m/s', 3.6, 'metr na sekundę', 'metre per second', 'Meter pro Sekunde'], ['kn', 1.852, 'węzeł', 'knot', 'Knoten']],
+    area: [['m²', 1, 'metr kwadratowy', 'square metre', 'Quadratmeter'], ['ft²', 0.09290304, 'stopa kwadratowa', 'square foot', 'Quadratfuß'], ['cm²', 0.0001, 'centymetr kwadratowy', 'square centimetre', 'Quadratzentimeter'], ['a', 100, 'ar', 'are', 'Ar'],
+        ['ha', 10000, 'hektar', 'hectare', 'Hektar'], ['km²', 1e6, 'kilometr kwadratowy', 'square kilometre', 'Quadratkilometer'], ['ac', 4046.8564224, 'akr', 'acre', 'Acre']],
+    volume: [['cup', 0.25, 'szklanka (250 ml)', 'metric cup (250 ml)', 'Tasse (250 ml)', ['szkl.', 'cup', 'Tasse']], ['ml', 0.001, 'mililitr', 'millilitre', 'Milliliter'], ['l', 1, 'litr', 'litre', 'Liter'], ['tbsp', 0.015, 'łyżka (15 ml)', 'tablespoon (15 ml)', 'Esslöffel (15 ml)', ['łyż.', 'tbsp', 'EL']],
+        ['tsp', 0.005, 'łyżeczka (5 ml)', 'teaspoon (5 ml)', 'Teelöffel (5 ml)', ['łyżecz.', 'tsp', 'TL']], ['m³', 1000, 'metr sześcienny', 'cubic metre', 'Kubikmeter'], ['fl oz', 0.0295735295625, 'uncja płynu (USA)', 'fluid ounce (US)', 'Flüssigunze (US)'], ['gal', 3.785411784, 'galon (USA)', 'gallon (US)', 'Gallone (US)']],
+    time: [['h', 3600, 'godzina', 'hour', 'Stunde'], ['min', 60, 'minuta', 'minute', 'Minute'], ['s', 1, 'sekunda', 'second', 'Sekunde'], ['d', 86400, 'doba', 'day', 'Tag'], ['wk', 604800, 'tydzień', 'week', 'Woche', ['tydz.', 'wk', 'Wo.']], ['yr', 31536000, 'rok (365 dni)', 'year (365 days)', 'Jahr (365 Tage)', ['r.', 'yr', 'J.']]],
+    data: [['GB', 1e9, 'gigabajt', 'gigabyte', 'Gigabyte'], ['MB', 1e6, 'megabajt', 'megabyte', 'Megabyte'], ['kB', 1e3, 'kilobajt', 'kilobyte', 'Kilobyte'], ['B', 1, 'bajt', 'byte', 'Byte'], ['TB', 1e12, 'terabajt', 'terabyte', 'Terabyte'],
+        ['MiB', 1048576, 'mebibajt (1024²)', 'mebibyte (1024²)', 'Mebibyte (1024²)'], ['GiB', 1073741824, 'gibibajt (1024³)', 'gibibyte (1024³)', 'Gibibyte (1024³)'], ['TiB', 1099511627776, 'tebibajt (1024⁴)', 'tebibyte (1024⁴)', 'Tebibyte (1024⁴)']],
+    energy: [['kcal', 4184, 'kilokaloria', 'kilocalorie', 'Kilokalorie'], ['kJ', 1000, 'kilodżul', 'kilojoule', 'Kilojoule'], ['J', 1, 'dżul', 'joule', 'Joule'], ['Wh', 3600, 'watogodzina', 'watt-hour', 'Wattstunde'], ['kWh', 3.6e6, 'kilowatogodzina', 'kilowatt-hour', 'Kilowattstunde']],
+    power: [['KM', 735.49875, 'koń mechaniczny', 'metric horsepower', 'Pferdestärke', ['KM', 'PS', 'PS']], ['kW', 1000, 'kilowat', 'kilowatt', 'Kilowatt'], ['W', 1, 'wat', 'watt', 'Watt'], ['hp', 745.69987158227, 'koń parowy (USA)', 'horsepower (US)', 'Horsepower (US)']],
+    pressure: [['bar', 1e5, 'bar', 'bar', 'Bar'], ['psi', 6894.757293168, 'funt na cal²', 'pound per square inch', 'Pfund pro Quadratzoll'], ['hPa', 100, 'hektopaskal', 'hectopascal', 'Hektopascal'], ['kPa', 1000, 'kilopaskal', 'kilopascal', 'Kilopascal'], ['atm', 101325, 'atmosfera', 'atmosphere', 'Atmosphäre'], ['mmHg', 133.322387415, 'milimetr słupa rtęci', 'millimetre of mercury', 'Millimeter Quecksilber']],
+    // baza: km na litr; l/100 km liczy się odwrotnie
+    fuel: [['l/100 km', 0, 'litr na 100 km', 'litre per 100 km', 'Liter pro 100 km'], ['mpg', 0.42514370743, 'mila na galon (USA)', 'mile per gallon (US)', 'Meile pro Gallone (US)'], ['mpg UK', 0.35400618997, 'mila na galon (W. Brytania)', 'mile per gallon (UK)', 'Meile pro Gallone (UK)'], ['km/l', 1, 'kilometr na litr', 'kilometre per litre', 'Kilometer pro Liter']]
 };
-var convTyp = 'temp';
+var CONV_KLUCZ = 'beagle-konwerter';
+var convWart = 1; // wpisana liczba — niezależnie od tego, czy w polu stoi przecinek, czy kropka
+var convTyp = 'temp', convPary = {}; // convPary = ostatnio wybrane jednostki w każdej kategorii
 
-function setConvType(typ, btn) {
+function convJezykNr() { return currentLang === 'en' ? 1 : currentLang === 'de' ? 2 : 0; }
+function convSymbol(j) { return j[5] ? j[5][convJezykNr()] : j[0]; }
+function convJednostka(id) { return KONWERSJE[convTyp].find(function (j) { return j[0] === id; }); }
+
+// Przyjmuje 1,5 oraz 1.5, także z separatorami tysięcy (1 500,5 / 1.500,5 / 1,500.5)
+function convCzytaj(t) {
+    t = String(t).replace(/[\s\u00a0]/g, '').replace('−', '-');
+    var p = t.lastIndexOf(','), k = t.lastIndexOf('.');
+    if (p >= 0 && k >= 0) t = p > k ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+    // po angielsku „1,234” to tysiąc dwieście trzydzieści cztery
+    else if (t.split(',').length > 2 || (currentLang === 'en' && /^-?[1-9]\d{0,2},\d{3}$/.test(t))) t = t.replace(/,/g, '');
+    else if (t.split('.').length > 2) t = t.replace(/\./g, '');
+    else t = t.replace(',', '.');
+    return /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t) ? parseFloat(t) : NaN;
+}
+
+function convLicz(w, z, na) {
+    if (z === na) return w;
+    if (convTyp === 'temp') {
+        // temperatura ma przesunięcie zera, więc nie da się jej liczyć mnożnikiem
+        var c = z === '°C' ? w : z === '°F' ? (w - 32) * 5 / 9 : w - 273.15;
+        var t = na === '°C' ? c : na === '°F' ? c * 9 / 5 + 32 : c + 273.15;
+        return Math.round(t * 1e9) / 1e9;
+    }
+    var mz = convJednostka(z)[1], mn = convJednostka(na)[1];
+    if (convTyp === 'fuel') {
+        if (w <= 0) return NaN;
+        var kml = mz ? w * mz : 100 / w;
+        return mn ? kml / mn : 100 / kml;
+    }
+    return w * mz / mn;
+}
+
+function convTekst(w) { return isFinite(w) ? calcTekst(parseFloat(w.toPrecision(8))) : ''; }
+function convZnak(t) { return currentLang === 'en' ? t : t.replace('.', ','); }
+function convDoPola(w) { return convZnak(convTekst(w)); }
+
+function convZapisz() {
+    try { localStorage.setItem(CONV_KLUCZ, JSON.stringify({ typ: convTyp, pary: convPary, wart: convWart })); } catch (e) {}
+}
+
+function setConvType(typ) {
+    if (!KONWERSJE[typ]) typ = 'temp';
     convTyp = typ;
-    document.querySelectorAll('#convTabs .conv-tab').forEach(function (b) { b.classList.remove('active'); });
-    if (btn) btn.classList.add('active');
-
-    var jednostki = KONWERSJE[typ].jednostki;
-    ['convFromUnit', 'convToUnit'].forEach(function (id, idx) {
+    document.querySelectorAll('#convTabs .conv-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.typ === typ); });
+    // klawiatura „decimal” na iPhonie nie ma minusa, a temperatura go potrzebuje
+    var tryb = typ === 'temp' ? 'text' : 'decimal';
+    document.getElementById('convFrom').inputMode = document.getElementById('convTo').inputMode = tryb;
+    var jedn = KONWERSJE[typ], para = convPary[typ] || [];
+    ['convFromUnit', 'convToUnit'].forEach(function (id, nr) {
         var sel = document.getElementById(id);
-        sel.innerHTML = jednostki.map(function (j) {
-            return '<option value="' + j + '">' + j + '</option>';
-        }).join('');
-        // domyślnie druga jednostka w polu docelowym, żeby od razu coś przeliczał
-        sel.selectedIndex = idx === 1 && jednostki.length > 1 ? 1 : 0;
+        sel.textContent = '';
+        jedn.forEach(function (j) { sel.add(new Option(convSymbol(j), j[0])); });
+        sel.value = convJednostka(para[nr]) ? para[nr] : jedn[nr][0];
     });
     doConvert();
 }
 
-function doConvert() {
-    var wart = parseFloat(document.getElementById('convFrom').value);
-    var z = document.getElementById('convFromUnit').value;
-    var na = document.getElementById('convToUnit').value;
-    var cel = document.getElementById('convTo');
-    if (isNaN(wart) || !z || !na) { cel.value = ''; return; }
-
-    var wynik;
-    if (convTyp === 'temp') {
-        // temperatura ma przesunięcie zera, więc nie da się jej liczyć mnożnikiem
-        var c = z === '°C' ? wart : z === '°F' ? (wart - 32) * 5 / 9 : wart - 273.15;
-        wynik = na === '°C' ? c : na === '°F' ? c * 9 / 5 + 32 : c + 273.15;
+// odDolu = użytkownik pisze w polu wyniku, więc liczymy w drugą stronę
+function doConvert(odDolu) {
+    var gora = document.getElementById('convFrom'), dol = document.getElementById('convTo');
+    var z = document.getElementById('convFromUnit').value, na = document.getElementById('convToUnit').value;
+    if (odDolu === true) {
+        var w = convCzytaj(dol.value);
+        gora.value = isNaN(w) ? '' : convDoPola(convLicz(w, na, z));
     } else {
-        var mn = KONWERSJE[convTyp].doBazy;
-        wynik = (wart * mn[z]) / mn[na];
+        var g = convCzytaj(gora.value);
+        dol.value = isNaN(g) ? '' : convDoPola(convLicz(g, z, na));
     }
-    cel.value = Math.round(wynik * 1e6) / 1e6;
+    convPary[convTyp] = [z, na];
+    convWart = convCzytaj(gora.value);
+    convRysujListe();
+    convZapisz();
+}
+
+function convRysujListe() {
+    var box = document.getElementById('convLista'), nr = convJezykNr();
+    var z = document.getElementById('convFromUnit').value, na = document.getElementById('convToUnit').value;
+    var w = convCzytaj(document.getElementById('convFrom').value);
+    box.textContent = '';
+    if (isNaN(w)) return;
+    KONWERSJE[convTyp].forEach(function (j) {
+        if (j[0] === z) return;
+        var t = convTekst(convLicz(w, z, j[0]));
+        if (!t) return;
+        var b = document.createElement('button'), n = document.createElement('span'), l = document.createElement('strong');
+        n.textContent = j[2 + nr];
+        l.textContent = calcLiczba(t) + ' ' + convSymbol(j);
+        b.className = j[0] === na ? 'active' : '';
+        b.append(n, l);
+        b.onclick = function () { document.getElementById('convToUnit').value = j[0]; doConvert(); };
+        box.appendChild(b);
+    });
+}
+
+// Zamieniamy same jednostki, wpisana liczba zostaje: 5 km → mi, potem 5 mi → km
+function convZamien() {
+    var a = document.getElementById('convFromUnit'), b = document.getElementById('convToUnit'), t = a.value;
+    a.value = b.value; b.value = t;
+    doConvert();
+}
+
+function convKopiuj(btn) {
+    var t = document.getElementById('convTo').value;
+    if (t) maSkopiuj(t, btn);
+}
+
+function convJezyk() {
+    if (!convPary || !document.getElementById('convFromUnit').options.length) return;
+    document.getElementById('convFrom').value = isNaN(convWart) ? '' : convZnak(String(convWart));
+    setConvType(convTyp);
 }
 
 /* --- STOPER I MINUTNIK --- */
@@ -5755,8 +5873,11 @@ function copyQRLink(ev) {
 (function inicjujMiniApki() {
     function gotowe() {
         if (document.getElementById('convFromUnit')) {
-            var pierwsza = document.querySelector('#convTabs .conv-tab');
-            setConvType('temp', pierwsza);
+            var konw = null;
+            try { konw = JSON.parse(localStorage.getItem(CONV_KLUCZ)); } catch (e) {}
+            if (konw && konw.pary) convPary = konw.pary;
+            document.getElementById('convFrom').value = convZnak(String(konw && isFinite(konw.wart) && konw.wart !== null ? konw.wart : 1));
+            setConvType(konw ? konw.typ : 'temp');
         }
         var paleta = document.getElementById('colorPalette');
         if (paleta) {
