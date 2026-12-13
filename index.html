@@ -1911,6 +1911,22 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 .note-area:focus { outline: 2px solid var(--primary-light); outline-offset: 1px; }
 
 /* ── kolory ── */
+#miniapp-color [hidden] { display: none; }
+.color-akcje { display: flex; flex-wrap: wrap; gap: 8px; }
+.color-akcje .ma-btn { flex: 1 1 auto; min-height: 44px; }
+.color-odcienie { display: grid; grid-template-columns: repeat(9, 1fr); border-radius: 10px; overflow: hidden; }
+.color-odcienie .color-swatch { width: 100%; border: 0; border-radius: 0; }
+.color-odcienie .color-swatch:hover { transform: none; }
+.color-odcienie .color-swatch.wybrany { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px #000; }
+.color-pasuje { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 0.78rem; color: var(--text-muted); text-align: left; }
+.color-pasuje div div { display: flex; gap: 6px; margin-top: 6px; }
+.color-kontrast { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; margin-top: 8px; }
+.color-kontrast input[type="color"] { width: 64px; height: 64px; padding: 0; border: 1px solid var(--border); border-radius: 12px; background: none; cursor: pointer; }
+.color-probka { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); text-align: left; line-height: 1.4; }
+.color-probka strong { display: block; font-size: 1.25rem; }
+.color-ocena { margin-top: 8px; font-size: 0.88rem; color: var(--text-secondary); text-align: left; }
+.color-foto canvas { display: block; max-width: 100%; max-height: 60vh; margin: 0 auto 8px; border-radius: 12px; cursor: crosshair; }
+.color-foto p { margin: 0 0 8px; font-size: 0.82rem; color: var(--text-muted); }
 .color-picker-wrap { display: flex; flex-direction: column; gap: 16px; }
 .color-main { display: flex; align-items: center; gap: 14px; }
 .color-main input[type="color"] {
@@ -2824,17 +2840,38 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
                             <input type="color" id="colorPicker" aria-label="Wybierz kolor" data-i18n-aria="aria_color" value="#2456a4" oninput="updateColor(this.value)">
                             <div class="color-preview" id="colorPreview" style="background:#2456a4;"></div>
                         </div>
+                        <div class="color-akcje">
+                            <button class="ma-btn ma-btn-outline ma-btn-sm" onclick="kolorLosuj()"><i class="fas fa-random"></i> <span data-i18n="color_los">Losuj</span></button>
+                            <button class="ma-btn ma-btn-outline ma-btn-sm" onclick="document.getElementById('colorPlik').click()"><i class="fas fa-image"></i> <span data-i18n="color_foto">Ze zdjęcia</span></button>
+                            <button class="ma-btn ma-btn-outline ma-btn-sm" id="colorEkran" onclick="kolorZEkranu()" hidden><i class="fas fa-eye-dropper"></i> <span data-i18n="color_ekran">Z ekranu</span></button>
+                            <input type="file" id="colorPlik" accept="image/*" onchange="kolorZdjecie(this)" hidden>
+                        </div>
+                        <div class="color-foto" id="colorFoto" hidden>
+                            <p id="colorFotoOpis"></p>
+                            <canvas id="colorPlotno"></canvas>
+                            <div class="color-palette" id="colorGlowne"></div>
+                        </div>
                         <div class="color-values">
-                            <div class="color-val-row"><label for="colorHex">HEX</label><input class="color-val-input" id="colorHex" value="#2456a4" oninput="colorFromHex(this.value)"><button class="ma-copy-btn" onclick="copyColorVal('colorHex', event)" aria-label="Kopiuj HEX" data-i18n-aria="aria_copy_hex"><i class="fas fa-copy"></i></button></div>
-                            <div class="color-val-row"><label for="colorRgb">RGB</label><input class="color-val-input" id="colorRgb" value="rgb(36,86,164)" readonly><button class="ma-copy-btn" onclick="copyColorVal('colorRgb', event)" aria-label="Kopiuj RGB" data-i18n-aria="aria_copy_rgb"><i class="fas fa-copy"></i></button></div>
-                            <div class="color-val-row"><label for="colorHsl">HSL</label><input class="color-val-input" id="colorHsl" value="hsl(217,64%,39%)" readonly><button class="ma-copy-btn" onclick="copyColorVal('colorHsl', event)" aria-label="Kopiuj HSL" data-i18n-aria="aria_copy_hsl"><i class="fas fa-copy"></i></button></div>
+                            <div class="color-val-row"><label for="colorHex">HEX</label><input class="color-val-input" id="colorHex" value="#2456a4" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="kolorZPola(this)" onblur="updateColor(kolorHex)"><button class="ma-copy-btn" onclick="copyColorVal('colorHex', event)" aria-label="Kopiuj HEX" data-i18n-aria="aria_copy_hex"><i class="fas fa-copy"></i></button></div>
+                            <div class="color-val-row"><label for="colorRgb">RGB</label><input class="color-val-input" id="colorRgb" value="rgb(36,86,164)" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="kolorZPola(this)" onblur="updateColor(kolorHex)"><button class="ma-copy-btn" onclick="copyColorVal('colorRgb', event)" aria-label="Kopiuj RGB" data-i18n-aria="aria_copy_rgb"><i class="fas fa-copy"></i></button></div>
+                            <div class="color-val-row"><label for="colorHsl">HSL</label><input class="color-val-input" id="colorHsl" value="hsl(217,64%,39%)" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="kolorZPola(this)" onblur="updateColor(kolorHex)"><button class="ma-copy-btn" onclick="copyColorVal('colorHsl', event)" aria-label="Kopiuj HSL" data-i18n-aria="aria_copy_hsl"><i class="fas fa-copy"></i></button></div>
                         </div>
                     </div>
-                    <div class="color-palette-title" data-i18n="color_palette">Paleta Beagle</div>
-                    <div class="color-palette" id="colorPalette"></div>
-                    <div class="color-saved-title"><span data-i18n="color_saved">Zapisane</span> <button class="ma-btn-link" onclick="clearSavedColors()"><span data-i18n="color_clear">wyczyść</span></button></div>
+                    <button class="ma-btn" id="colorZapisz" onclick="saveColor()" style="margin-top:12px;"></button>
+                    <div class="color-palette-title" style="margin-top:18px;"><span data-i18n="color_odcienie">Odcienie</span> <button class="ma-btn-link" onclick="maSkopiuj(kolorOdcienie().join(', '), this)"><span data-i18n="color_kopiuj">kopiuj wszystkie</span></button></div>
+                    <div class="color-odcienie" id="colorOdcienie"></div>
+                    <div class="color-palette-title" style="margin-top:18px;" data-i18n="color_pasuje">Pasujące kolory</div>
+                    <div class="color-pasuje" id="colorPasuje"></div>
+                    <div class="color-palette-title" style="margin-top:18px;" data-i18n="color_kontrast">Czytelność tekstu</div>
+                    <div class="color-kontrast">
+                        <input type="color" id="colorTlo" value="#ffffff" aria-label="Kolor tła" data-i18n-aria="color_tlo" oninput="kolorKontrast()">
+                        <div class="color-probka" id="colorProbka"><strong data-i18n="color_duzy">Duży napis</strong><span data-i18n="color_maly">Zwykły tekst na wybranym tle</span></div>
+                    </div>
+                    <div class="color-ocena" id="colorOcena"></div>
+                    <div class="color-saved-title" style="margin-top:18px;"><span data-i18n="color_saved">Zapisane</span> <button class="ma-btn-link" id="colorWyczysc" onclick="clearSavedColors()"></button></div>
                     <div class="color-saved" id="colorSaved"></div>
-                    <button class="ma-btn" onclick="saveColor()" style="margin-top:12px;"><i class="fas fa-plus"></i> <span data-i18n="color_save">Zapisz kolor</span></button>
+                    <div class="color-palette-title" style="margin-top:18px;" data-i18n="color_palette">Paleta Beagle</div>
+                    <div class="color-palette" id="colorPalette"></div>
                 </div>
             </div>
 
@@ -3844,7 +3881,7 @@ var i18n = {
         conv_area: 'Powierzchnia', conv_volume: 'Objętość', conv_time: 'Czas', conv_data: 'Dane', conv_energy: 'Energia', conv_power: 'Moc', conv_pressure: 'Ciśnienie', conv_fuel: 'Spalanie', conv_swap: 'Zamień jednostki', conv_value_ph: 'Wpisz wartość', conv_result_ph: 'Wynik',
         timer_lap: 'Okrążenie', timer_countdown: 'Minutnik', timer_reset: 'Reset', timer_sound: 'Dźwięk na koniec', timer_again: 'Jeszcze raz', timer_mute: 'Dotknij gdziekolwiek, żeby wyciszyć.', note_ph: 'Zacznij pisać...',
         aria_volume: 'Głośność', aria_prev: 'Poprzedni utwór', aria_play: 'Odtwórz / pauza', aria_next: 'Następny utwór', aria_col_white: 'Biały', aria_col_black: 'Czarny', aria_col_red: 'Czerwony', aria_col_gold: 'Złoty', aria_col_green: 'Zielony', aria_col_blue: 'Błękitny', aria_conv_from: 'Wartość do przeliczenia', aria_conv_from_unit: 'Jednostka wejściowa', aria_conv_to: 'Wynik', aria_conv_to_unit: 'Jednostka wynikowa', aria_note: 'Treść notatki', aria_note_clear: 'Usuń notatkę', aria_color: 'Wybierz kolor', aria_copy_hex: 'Kopiuj HEX', aria_copy_rgb: 'Kopiuj RGB', aria_copy_hsl: 'Kopiuj HSL', aria_qr_color: 'Kolor kodu QR', aria_typing: 'Pole do przepisywania tekstu', aria_up: 'W górę', aria_down: 'W dół', aria_left: 'W lewo', aria_right: 'W prawo',
-        color_clear: 'wyczyść',
+        color_clear: 'wyczyść', color_los: 'Losuj', color_foto: 'Ze zdjęcia', color_ekran: 'Z ekranu', color_odcienie: 'Odcienie', color_kopiuj: 'kopiuj wszystkie', color_pasuje: 'Pasujące kolory', color_kontrast: 'Czytelność tekstu', color_tlo: 'Kolor tła', color_duzy: 'Duży napis', color_maly: 'Zwykły tekst na wybranym tle', color_przeciwny: 'Przeciwny', color_sasiednie: 'Sąsiednie', color_triada: 'Triada', color_k_swietny: 'bardzo dobrze czytelny', color_k_dobry: 'dobrze czytelny', color_k_duzy: 'tylko duże napisy', color_k_zly: 'słabo czytelny, wybierz inne tło', color_usun: 'Usuń z zapisanych', color_cofnij: 'cofnij', color_foto_opis: 'Dotknij zdjęcia, żeby pobrać kolor. Zdjęcie nie jest nigdzie wysyłane.', color_foto_blad: 'Nie udało się otworzyć tego zdjęcia. Spróbuj JPG albo PNG.',
         qr_hint: 'Wypełnij pola, a kod pojawi się sam',
         qr_png: 'Pobierz PNG', qr_t_text: 'Link / tekst', qr_t_wifi: 'Wi-Fi', qr_t_kontakt: 'Kontakt', qr_t_mail: 'E-mail', qr_t_tel: 'Telefon', qr_t_sms: 'SMS', qr_ssid: 'Nazwa sieci', qr_haslo: 'Hasło', qr_zab: 'Zabezpieczenie', qr_bez: 'bez hasła', qr_ukryta: 'Sieć ukryta', qr_imie: 'Imię i nazwisko', qr_telefon: 'Telefon', qr_mail: 'E-mail', qr_firma: 'Firma', qr_www: 'Strona internetowa', qr_temat: 'Temat', qr_tresc: 'Treść', qr_svg: 'SVG do druku', qr_kopiuj: 'Kopiuj obraz', qr_share: 'Udostępnij', qr_dlugi: 'Tekst jest za długi na kod QR. Skróć go.', qr_jasny: 'Ten kolor jest za jasny — telefon może nie odczytać kodu.', qr_kod: 'Kod QR', 
         game_score: 'Wynik', game_time: 'Czas',
@@ -3943,7 +3980,7 @@ var i18n = {
         conv_area: 'Area', conv_volume: 'Volume', conv_time: 'Time', conv_data: 'Data', conv_energy: 'Energy', conv_power: 'Power', conv_pressure: 'Pressure', conv_fuel: 'Fuel use', conv_swap: 'Swap units', conv_value_ph: 'Enter a value', conv_result_ph: 'Result',
         timer_lap: 'Lap', timer_countdown: 'Timer', timer_reset: 'Reset', timer_sound: 'Sound at the end', timer_again: 'Again', timer_mute: 'Tap anywhere to mute.', note_ph: 'Start typing...',
         aria_volume: 'Volume', aria_prev: 'Previous track', aria_play: 'Play / pause', aria_next: 'Next track', aria_col_white: 'White', aria_col_black: 'Black', aria_col_red: 'Red', aria_col_gold: 'Gold', aria_col_green: 'Green', aria_col_blue: 'Sky blue', aria_conv_from: 'Value to convert', aria_conv_from_unit: 'Input unit', aria_conv_to: 'Result', aria_conv_to_unit: 'Output unit', aria_note: 'Note text', aria_note_clear: 'Delete note', aria_color: 'Pick a colour', aria_copy_hex: 'Copy HEX', aria_copy_rgb: 'Copy RGB', aria_copy_hsl: 'Copy HSL', aria_qr_color: 'QR code colour', aria_typing: 'Typing field', aria_up: 'Up', aria_down: 'Down', aria_left: 'Left', aria_right: 'Right',
-        color_clear: 'clear',
+        color_clear: 'clear', color_los: 'Random', color_foto: 'From photo', color_ekran: 'From screen', color_odcienie: 'Shades', color_kopiuj: 'copy all', color_pasuje: 'Matching colours', color_kontrast: 'Text readability', color_tlo: 'Background colour', color_duzy: 'Large text', color_maly: 'Regular text on this background', color_przeciwny: 'Opposite', color_sasiednie: 'Neighbours', color_triada: 'Triad', color_k_swietny: 'very easy to read', color_k_dobry: 'easy to read', color_k_duzy: 'large text only', color_k_zly: 'hard to read, try another background', color_usun: 'Remove from saved', color_cofnij: 'undo', color_foto_opis: 'Tap the photo to pick a colour. The photo is not sent anywhere.', color_foto_blad: 'Could not open this photo. Try a JPG or PNG.',
         qr_hint: 'Fill in the fields and the code appears',
         qr_png: 'Download PNG', qr_t_text: 'Link / text', qr_t_wifi: 'Wi-Fi', qr_t_kontakt: 'Contact', qr_t_mail: 'E-mail', qr_t_tel: 'Phone', qr_t_sms: 'SMS', qr_ssid: 'Network name', qr_haslo: 'Password', qr_zab: 'Security', qr_bez: 'no password', qr_ukryta: 'Hidden network', qr_imie: 'Full name', qr_telefon: 'Phone', qr_mail: 'E-mail', qr_firma: 'Company', qr_www: 'Website', qr_temat: 'Subject', qr_tresc: 'Message', qr_svg: 'SVG for print', qr_kopiuj: 'Copy image', qr_share: 'Share', qr_dlugi: 'The text is too long for a QR code. Shorten it.', qr_jasny: 'This colour is too light — phones may not read the code.', qr_kod: 'QR code', 
         game_score: 'Score', game_time: 'Time',
@@ -4042,7 +4079,7 @@ var i18n = {
         conv_area: 'Fläche', conv_volume: 'Volumen', conv_time: 'Zeit', conv_data: 'Daten', conv_energy: 'Energie', conv_power: 'Leistung', conv_pressure: 'Druck', conv_fuel: 'Verbrauch', conv_swap: 'Einheiten tauschen', conv_value_ph: 'Wert eingeben', conv_result_ph: 'Ergebnis',
         timer_lap: 'Runde', timer_countdown: 'Timer', timer_reset: 'Zurücksetzen', timer_sound: 'Ton am Ende', timer_again: 'Nochmal', timer_mute: 'Zum Stummschalten irgendwo tippen.', note_ph: 'Schreib los...',
         aria_volume: 'Lautstärke', aria_prev: 'Vorheriger Titel', aria_play: 'Abspielen / Pause', aria_next: 'Nächster Titel', aria_col_white: 'Weiß', aria_col_black: 'Schwarz', aria_col_red: 'Rot', aria_col_gold: 'Gold', aria_col_green: 'Grün', aria_col_blue: 'Himmelblau', aria_conv_from: 'Umzurechnender Wert', aria_conv_from_unit: 'Ausgangseinheit', aria_conv_to: 'Ergebnis', aria_conv_to_unit: 'Zieleinheit', aria_note: 'Notiztext', aria_note_clear: 'Notiz löschen', aria_color: 'Farbe wählen', aria_copy_hex: 'HEX kopieren', aria_copy_rgb: 'RGB kopieren', aria_copy_hsl: 'HSL kopieren', aria_qr_color: 'QR-Code-Farbe', aria_typing: 'Tippfeld', aria_up: 'Hoch', aria_down: 'Runter', aria_left: 'Links', aria_right: 'Rechts',
-        color_clear: 'leeren',
+        color_clear: 'leeren', color_los: 'Zufall', color_foto: 'Aus Foto', color_ekran: 'Vom Bildschirm', color_odcienie: 'Abstufungen', color_kopiuj: 'alle kopieren', color_pasuje: 'Passende Farben', color_kontrast: 'Lesbarkeit', color_tlo: 'Hintergrundfarbe', color_duzy: 'Großer Text', color_maly: 'Normaler Text auf diesem Hintergrund', color_przeciwny: 'Gegenfarbe', color_sasiednie: 'Nachbarn', color_triada: 'Triade', color_k_swietny: 'sehr gut lesbar', color_k_dobry: 'gut lesbar', color_k_duzy: 'nur für große Schrift', color_k_zly: 'schlecht lesbar, anderen Hintergrund wählen', color_usun: 'Aus Gespeicherten entfernen', color_cofnij: 'rückgängig', color_foto_opis: 'Tippe auf das Foto, um eine Farbe zu wählen. Das Foto wird nirgendwohin gesendet.', color_foto_blad: 'Dieses Foto ließ sich nicht öffnen. Versuche JPG oder PNG.',
         qr_hint: 'Felder ausfüllen, der Code erscheint von selbst',
         qr_png: 'PNG herunterladen', qr_t_text: 'Link / Text', qr_t_wifi: 'WLAN', qr_t_kontakt: 'Kontakt', qr_t_mail: 'E-Mail', qr_t_tel: 'Telefon', qr_t_sms: 'SMS', qr_ssid: 'Netzwerkname', qr_haslo: 'Passwort', qr_zab: 'Sicherheit', qr_bez: 'ohne Passwort', qr_ukryta: 'Verstecktes Netzwerk', qr_imie: 'Vor- und Nachname', qr_telefon: 'Telefon', qr_mail: 'E-Mail', qr_firma: 'Firma', qr_www: 'Webseite', qr_temat: 'Betreff', qr_tresc: 'Nachricht', qr_svg: 'SVG zum Drucken', qr_kopiuj: 'Bild kopieren', qr_share: 'Teilen', qr_dlugi: 'Der Text ist zu lang für einen QR-Code. Bitte kürzen.', qr_jasny: 'Diese Farbe ist zu hell — Handys können den Code evtl. nicht lesen.', qr_kod: 'QR-Code', 
         game_score: 'Punkte', game_time: 'Zeit',
@@ -4158,7 +4195,7 @@ function switchLang(lang) {
     // zamiast przerysowywać wszystkie karty — przerysowanie zgubiłoby stan
     // zwijania sekcji i filtrów.
     var plakietki = { 'badge-new': t.badge_new, 'badge-popular': t.badge_popular, 'badge-beta': t.badge_beta, 'badge-test': t.badge_test };
-    noteJezyk(); calcBMI();
+    noteJezyk(); calcBMI(); kolorJezyk();
     if (typeof pokazRekordy === 'function') pokazRekordy();
     var memGora = document.getElementById('memeTop');
     if (memGora && typeof memeStyl !== 'undefined' && memeStyl === 'bar' && t.meme_bar_ph) memGora.placeholder = t.meme_bar_ph;
@@ -6255,57 +6292,220 @@ function rgbNaHsl(r, g, b) {
         else h = (r - g) / d + 4;
         h /= 6;
     }
-    return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+    return { h: h * 360, s: s * 100, l: l * 100 };
 }
 
-function updateColor(hex) {
-    if (!/^#?[0-9a-f]{3}([0-9a-f]{3})?$/i.test(hex)) return;
-    if (hex.charAt(0) !== '#') hex = '#' + hex;
-    var rgb = hexNaRgb(hex);
-    var hsl = rgbNaHsl(rgb.r, rgb.g, rgb.b);
+function rgbNaHex(r, g, b) {
+    return '#' + [r, g, b].map(function (x) { return ('0' + Math.min(255, Math.max(0, Math.round(x))).toString(16)).slice(-2); }).join('');
+}
+
+function hslNaHex(h, s, l) {
+    h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
+    var a = s * Math.min(l, 1 - l);
+    function k(n) { var x = (n + h / 30) % 12; return 255 * (l - a * Math.max(-1, Math.min(x - 3, 9 - x, 1))); }
+    return rgbNaHex(k(0), k(8), k(4));
+}
+
+var kolorHex = '#2456a4'; // aktualny kolor, zawsze pełny zapis #rrggbb
+var kolorSkasowane = null, kolorZly = false;
+
+// Rozpoznaje #abc, #aabbcc, rgb(1,2,3) i hsl(1,2%,3%); w polach RGB i HSL wystarczą same trzy liczby
+function kolorCzytaj(tekst, pole) {
+    var t = tekst.trim().toLowerCase(), m = t.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/);
+    if (m && (pole === 'colorHex' || t.charAt(0) === '#')) {
+        var h = m[1];
+        return '#' + (h.length === 3 ? h[0] + h[0] + h[1] + h[1] + h[2] + h[2] : h);
+    }
+    var typ = /^rgb/.test(t) ? 'rgb' : /^hsl/.test(t) ? 'hsl' : pole === 'colorRgb' ? 'rgb' : pole === 'colorHsl' ? 'hsl' : '';
+    var l = t.match(/^(?:rgb|hsl)?a?\(?\s*(\d+(?:\.\d+)?)(?:deg|°)?[\s,]+(\d+(?:\.\d+)?)%?[\s,]+(\d+(?:\.\d+)?)%?\s*\)?$/);
+    if (!typ || !l) return null;
+    var a = +l[1], b = +l[2], c = +l[3];
+    if (typ === 'rgb') return a <= 255 && b <= 255 && c <= 255 ? rgbNaHex(a, b, c) : null;
+    return a <= 360 && b <= 100 && c <= 100 ? hslNaHex(a, b, c) : null;
+}
+
+// Pole, w którym ktoś właśnie pisze, zostaje nietknięte; reszta nadąża
+function kolorZPola(pole) {
+    var hex = kolorCzytaj(pole.value, pole.id);
+    if (hex) updateColor(hex, pole.id);
+}
+
+function updateColor(hex, pisane) {
+    hex = kolorCzytaj(hex, 'colorHex');
+    if (!hex) return;
+    kolorHex = hex;
+    var rgb = hexNaRgb(hex), hsl = rgbNaHsl(rgb.r, rgb.g, rgb.b);
+    var wart = {
+        colorHex: hex,
+        colorRgb: 'rgb(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ')',
+        colorHsl: 'hsl(' + Math.round(hsl.h) % 360 + ',' + Math.round(hsl.s) + '%,' + Math.round(hsl.l) + '%)'
+    };
+    for (var id in wart) if (id !== pisane) document.getElementById(id).value = wart[id];
     document.getElementById('colorPreview').style.background = hex;
-    document.getElementById('colorHex').value = hex;
-    document.getElementById('colorRgb').value = 'rgb(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ')';
-    document.getElementById('colorHsl').value = 'hsl(' + hsl.h + ',' + hsl.s + '%,' + hsl.l + '%)';
-    var picker = document.getElementById('colorPicker');
-    if (picker.value.toLowerCase() !== hex.toLowerCase()) picker.value = hex;
+    document.getElementById('colorPicker').value = hex;
+    document.getElementById('colorOdcienie').innerHTML = kolorOdcienie().map(function (k) { return kolorProbka(k, k === hex); }).join('');
+    document.getElementById('colorPasuje').innerHTML = [
+        ['color_przeciwny', 'Przeciwny', [180]], ['color_sasiednie', 'Sąsiednie', [-30, 30]], ['color_triada', 'Triada', [120, 240]]
+    ].map(function (g) {
+        return '<div>' + T(g[0], g[1]) + '<div>' + g[2].map(function (o) { return kolorProbka(hslNaHex(hsl.h + o, hsl.s, hsl.l)); }).join('') + '</div></div>';
+    }).join('');
+    kolorKontrast();
+    kolorPrzyciskZapisu();
 }
 
-function colorFromHex(v) {
-    // pole HEX jest edytowalne, więc reagujemy dopiero na poprawny zapis
-    if (/^#?[0-9a-f]{3}([0-9a-f]{3})?$/i.test(v.trim())) updateColor(v.trim());
+function kolorProbka(k, wybrany) {
+    return '<button class="color-swatch' + (wybrany ? ' wybrany' : '') + '" title="' + k + '" aria-label="' + k + '" onclick="updateColor(\'' + k + '\')" style="background:' + k + '"></button>';
+}
+
+// Dziewięć stopni od jasnego do ciemnego; najbliższy stopień to dokładnie wybrany kolor
+function kolorOdcienie() {
+    var rgb = hexNaRgb(kolorHex), hsl = rgbNaHsl(rgb.r, rgb.g, rgb.b);
+    var stopnie = [95, 85, 74, 63, 52, 41, 30, 20, 10], naj = 0;
+    stopnie.forEach(function (l, i) { if (Math.abs(l - hsl.l) < Math.abs(stopnie[naj] - hsl.l)) naj = i; });
+    return stopnie.map(function (l, i) { return i === naj ? kolorHex : hslNaHex(hsl.h, hsl.s, l); });
+}
+
+// Kontrast według WCAG: 4,5 wystarcza dla zwykłego tekstu, 3 dla dużego
+function kolorJasnosc(hex) {
+    var c = hexNaRgb(hex), w = [c.r, c.g, c.b].map(function (x) { x /= 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * w[0] + 0.7152 * w[1] + 0.0722 * w[2];
+}
+function kolorKontrast() {
+    var tlo = document.getElementById('colorTlo').value, a = kolorJasnosc(kolorHex), b = kolorJasnosc(tlo);
+    var k = Math.floor((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) * 10) / 10; // w dół, żeby 4,49 nie udawało 4,5
+    var p = document.getElementById('colorProbka');
+    p.style.background = tlo;
+    p.style.color = kolorHex;
+    var o = k >= 7 ? ['color_k_swietny', 'bardzo dobrze czytelny', '✅'] : k >= 4.5 ? ['color_k_dobry', 'dobrze czytelny', '✅'] : k >= 3 ? ['color_k_duzy', 'tylko duże napisy', '⚠️'] : ['color_k_zly', 'słabo czytelny, wybierz inne tło', '❌'];
+    document.getElementById('colorOcena').textContent = o[2] + ' ' + k.toLocaleString(currentLang, { minimumFractionDigits: 1 }) + ' : 1 — ' + T(o[0], o[1]);
+}
+
+function kolorLosuj() {
+    updateColor(hslNaHex(Math.random() * 360, 45 + Math.random() * 50, 30 + Math.random() * 40));
+}
+
+function kolorZEkranu() {
+    new EyeDropper().open().then(function (w) { updateColor(w.sRGBHex); }, function () {}); // Esc = rezygnacja
+}
+
+function kolorZdjecie(pole) {
+    var plik = pole.files[0];
+    pole.value = ''; // żeby dało się wybrać ten sam plik drugi raz
+    if (!plik) return;
+    var url = URL.createObjectURL(plik), img = new Image();
+    img.onload = function () {
+        var c = document.getElementById('colorPlotno'), skala = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+        c.width = Math.max(1, Math.round(img.naturalWidth * skala));
+        c.height = Math.max(1, Math.round(img.naturalHeight * skala));
+        c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        kolorFotoStan(false);
+        var glowne = kolorGlowne(c);
+        document.getElementById('colorGlowne').innerHTML = glowne.map(function (k) { return kolorProbka(k); }).join('');
+        if (glowne.length) updateColor(glowne[0]);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); kolorFotoStan(true); };
+    img.src = url;
+}
+
+function kolorFotoStan(zly) {
+    kolorZly = zly;
+    document.getElementById('colorFoto').hidden = false;
+    document.getElementById('colorPlotno').hidden = document.getElementById('colorGlowne').hidden = zly;
+    document.getElementById('colorFotoOpis').textContent = zly
+        ? T('color_foto_blad', 'Nie udało się otworzyć tego zdjęcia. Spróbuj JPG albo PNG.')
+        : T('color_foto_opis', 'Dotknij zdjęcia, żeby pobrać kolor. Zdjęcie nie jest nigdzie wysyłane.');
+}
+
+// Najczęstsze kolory zdjęcia, z pominięciem prawie takich samych
+function kolorGlowne(c) {
+    var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, grupy = {};
+    for (var i = 0; i < d.length; i += 16) {
+        if (d[i + 3] < 128) continue;
+        var k = (d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | d[i + 2] >> 4, g = grupy[k] || (grupy[k] = [0, 0, 0, 0]);
+        g[0]++; g[1] += d[i]; g[2] += d[i + 1]; g[3] += d[i + 2];
+    }
+    var wynik = [];
+    Object.keys(grupy).map(function (k) { return grupy[k]; }).sort(function (a, b) { return b[0] - a[0]; }).some(function (g) {
+        var rgb = [g[1] / g[0], g[2] / g[0], g[3] / g[0]];
+        if (wynik.every(function (w) { return Math.hypot(w[0] - rgb[0], w[1] - rgb[1], w[2] - rgb[2]) > 48; })) wynik.push(rgb);
+        return wynik.length === 6;
+    });
+    return wynik.map(function (w) { return rgbNaHex(w[0], w[1], w[2]); });
+}
+
+function kolorZPlotna(e) {
+    var c = e.currentTarget, r = c.getBoundingClientRect();
+    var x = Math.min(c.width - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * c.width)));
+    var y = Math.min(c.height - 1, Math.max(0, Math.floor((e.clientY - r.top) / r.height * c.height)));
+    var p = c.getContext('2d').getImageData(x, y, 1, 1).data;
+    if (p[3]) updateColor(rgbNaHex(p[0], p[1], p[2]));
 }
 
 function copyColorVal(id, ev) {
+    updateColor(kolorHex); // niedokończony wpis nie trafi do schowka
     maSkopiuj(document.getElementById(id).value, ev && ev.target ? ev.target.closest('button') : null);
 }
 
 function wczytajKolory() {
-    try { return JSON.parse(localStorage.getItem(KOLORY_KLUCZ)) || []; } catch (e) { return []; }
+    try {
+        var t = JSON.parse(localStorage.getItem(KOLORY_KLUCZ));
+        return Array.isArray(t) ? t.map(function (k) { return kolorCzytaj(String(k), 'colorHex'); }).filter(function (k, i, w) { return k && w.indexOf(k) === i; }) : [];
+    } catch (e) { return []; }
 }
 
 function rysujZapisane() {
     var zapisane = wczytajKolory();
-    var box = document.getElementById('colorSaved');
-    box.innerHTML = zapisane.length
-        ? zapisane.map(function (k) {
-            return '<button class="color-swatch" title="' + k + '" onclick="updateColor(\'' + k + '\')" style="background:' + k + '"></button>';
-        }).join('')
+    document.getElementById('colorSaved').innerHTML = zapisane.length
+        ? zapisane.map(function (k) { return kolorProbka(k); }).join('')
         : '<span style="color:var(--text-muted);font-size:0.85rem;">' + T('color_none', 'Brak zapisanych') + '</span>';
+    var w = document.getElementById('colorWyczysc');
+    w.hidden = !zapisane.length && !kolorSkasowane;
+    w.textContent = kolorSkasowane ? T('color_cofnij', 'cofnij') : T('color_clear', 'wyczyść');
+    kolorPrzyciskZapisu();
+}
+
+function kolorPrzyciskZapisu() {
+    var jest = wczytajKolory().indexOf(kolorHex) !== -1;
+    document.getElementById('colorZapisz').innerHTML = jest
+        ? '<i class="fas fa-trash"></i> ' + T('color_usun', 'Usuń z zapisanych')
+        : '<i class="fas fa-plus"></i> ' + T('color_save', 'Zapisz kolor');
+}
+
+function kolorZapiszListe(lista) {
+    try { localStorage.setItem(KOLORY_KLUCZ, JSON.stringify(lista)); } catch (e) {}
+    rysujZapisane();
 }
 
 function saveColor() {
-    var hex = document.getElementById('colorHex').value;
-    var zapisane = wczytajKolory();
-    if (zapisane.indexOf(hex) === -1) zapisane.unshift(hex);
-    zapisane = zapisane.slice(0, 24);
-    try { localStorage.setItem(KOLORY_KLUCZ, JSON.stringify(zapisane)); } catch (e) {}
+    var zapisane = wczytajKolory(), i = zapisane.indexOf(kolorHex);
+    if (i === -1) zapisane.unshift(kolorHex); else zapisane.splice(i, 1);
+    kolorSkasowane = null;
+    kolorZapiszListe(zapisane.slice(0, 48));
+}
+
+// pierwsze kliknięcie czyści, a przycisk zmienia się w „cofnij”
+function clearSavedColors() {
+    var wroc = kolorSkasowane;
+    kolorSkasowane = wroc ? null : wczytajKolory();
+    kolorZapiszListe(wroc || []);
+}
+
+function kolorStart() {
+    document.getElementById('colorPalette').innerHTML = PALETA_MARKI.map(function (k) { return kolorProbka(k); }).join('');
+    document.getElementById('colorEkran').hidden = !('EyeDropper' in window);
+    var c = document.getElementById('colorPlotno');
+    c.addEventListener('click', kolorZPlotna);
+    c.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && e.buttons === 1) kolorZPlotna(e); });
+    updateColor(kolorHex);
     rysujZapisane();
 }
 
-function clearSavedColors() {
-    try { localStorage.removeItem(KOLORY_KLUCZ); } catch (e) {}
+function kolorJezyk() {
+    if (!kolorHex) return; // zmiana języka przed startem mini apek
+    updateColor(kolorHex);
     rysujZapisane();
+    if (!document.getElementById('colorFoto').hidden) kolorFotoStan(kolorZly);
 }
 
 /* --- KOD QR --- */
@@ -6600,14 +6800,7 @@ function qrUdostepnij() {
             document.getElementById('convFrom').value = convZnak(String(konw && isFinite(konw.wart) && konw.wart !== null ? konw.wart : 1));
             setConvType(konw ? konw.typ : 'temp');
         }
-        var paleta = document.getElementById('colorPalette');
-        if (paleta) {
-            paleta.innerHTML = PALETA_MARKI.map(function (k) {
-                return '<button class="color-swatch" title="' + k + '" onclick="updateColor(\'' + k + '\')" style="background:' + k + '"></button>';
-            }).join('');
-            rysujZapisane();
-            updateColor(document.getElementById('colorPicker').value);
-        }
+        if (document.getElementById('colorPalette')) kolorStart();
         calcPokaz();
         calcHistRysuj();
         if (document.getElementById('passOutput')) passWczytaj();
