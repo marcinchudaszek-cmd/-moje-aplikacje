@@ -1715,7 +1715,7 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 .pass-output .c { color: #7dd3fc; }
 .pass-output .z { color: var(--secondary); }
 .pass-output.slowa { word-break: normal; }
-.pass-typy { grid-template-columns: repeat(3, 1fr); }
+.conv-tabs.pass-typy { grid-template-columns: repeat(3, 1fr); }
 #miniapp-pass [hidden] { display: none; }
 .pass-akcje { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pass-akcje .ma-btn { margin-top: 0; padding: 11px 8px; }
@@ -1730,16 +1730,23 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 .bmi-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; }
 .bmi-field { display: flex; flex-direction: column; gap: 6px; }
 .bmi-field label { font-size: 0.82rem; color: var(--text-muted); }
-.bmi-result { min-height: 84px; display: flex; flex-direction: column; justify-content: center; gap: 2px; margin: 16px 0 8px; }
-.bmi-scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.bmi-range {
-    padding: 8px 4px;
-    border-radius: 8px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: #fff;
-    line-height: 1.35;
-}
+#miniapp-bmi [hidden] { display: none; }
+.conv-tabs.bmi-jedn { grid-template-columns: 1fr 1fr; }
+.bmi-jedn .conv-tab { min-height: 44px; }
+.bmi-field:nth-child(3) { grid-column: 1 / -1; }
+.bmi-stopy { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bmi-result { min-height: 84px; display: flex; flex-direction: column; justify-content: center; gap: 2px; margin: 16px 0 8px; color: var(--text-muted); }
+.bmi-liczba { font-size: 2.6rem; font-weight: 800; line-height: 1.15; }
+.bmi-kat { font-weight: 700; }
+.bmi-skala { position: relative; margin: 6px 0 4px; padding-top: 18px; }
+.bmi-pasek { display: flex; gap: 2px; height: 14px; border-radius: 14px; overflow: hidden; }
+.bmi-znacznik { position: absolute; top: 0; width: 0; height: 0; margin-left: -8px; border: 8px solid transparent; border-top: 12px solid #fff; transition: left 0.25s; }
+.bmi-progi { position: relative; height: 20px; font-size: 0.75rem; color: var(--text-muted); }
+.bmi-progi span { position: absolute; transform: translateX(-50%); }
+.bmi-info { display: grid; gap: 8px; margin-top: 12px; text-align: left; font-size: 0.88rem; color: var(--text-secondary); }
+.bmi-info div { padding: 10px 14px; border-radius: 10px; background: var(--bg-surface); }
+.bmi-info strong { display: block; color: var(--text-primary); font-size: 1rem; }
+.bmi-uwaga { margin: 14px 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--text-muted); text-align: left; }
 
 /* ── konwerter ── */
 .conv-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; }
@@ -1981,7 +1988,6 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 @media (max-width: 560px) {
     .ma-card { padding: 14px; }
     .conv-row { grid-template-columns: 1fr 104px; }
-    .bmi-inputs { grid-template-columns: 1fr; }
     .calc-btn { min-height: 52px; font-size: 1.05rem; }
 }
 
@@ -2678,18 +2684,29 @@ body.tryb-zakladek section[data-zakladka]:not(.hero) { min-height: calc(100vh - 
             <!-- BMI -->
             <div class="mini-app" id="miniapp-bmi">
                 <div class="ma-card ma-center">
-                    <div class="bmi-inputs">
-                        <div class="bmi-field"><label for="bmiHeight" data-i18n="bmi_height">Wzrost (cm)</label><input type="number" id="bmiHeight" placeholder="175" min="50" max="250" class="ma-input"></div>
-                        <div class="bmi-field"><label for="bmiWeight" data-i18n="bmi_weight">Waga (kg)</label><input type="number" id="bmiWeight" placeholder="70" min="10" max="300" class="ma-input"></div>
+                    <div class="conv-tabs bmi-jedn" id="bmiJedn">
+                        <button class="conv-tab active" data-j="m" onclick="bmiJednostki('m')">cm / kg</button>
+                        <button class="conv-tab" data-j="i" onclick="bmiJednostki('i')">ft / lb</button>
                     </div>
-                    <button class="ma-btn" onclick="calcBMI()"><i class="fas fa-calculator"></i> <span data-i18n="bmi_calc">Oblicz BMI</span></button>
-                    <div class="bmi-result" id="bmiResult"></div>
-                    <div class="bmi-scale">
-                        <div class="bmi-range" style="background:#3b82f6"><span data-i18n="bmi_under">Niedowaga</span><br>&lt;18.5</div>
-                        <div class="bmi-range" style="background:#10b981"><span data-i18n="bmi_norm">Norma</span><br>18.5–25</div>
-                        <div class="bmi-range" style="background:#f59e0b"><span data-i18n="bmi_over">Nadwaga</span><br>25–30</div>
-                        <div class="bmi-range" style="background:#ef4444"><span data-i18n="bmi_obese">Otyłość</span><br>&gt;30</div>
+                    <div class="bmi-inputs" data-bmi="m">
+                        <div class="bmi-field"><label for="bmiHeight" data-i18n="bmi_height">Wzrost (cm)</label><input type="text" inputmode="decimal" autocomplete="off" id="bmiHeight" placeholder="175" class="ma-input" oninput="calcBMI()"></div>
+                        <div class="bmi-field"><label for="bmiWeight" data-i18n="bmi_weight">Waga (kg)</label><input type="text" inputmode="decimal" autocomplete="off" id="bmiWeight" placeholder="70" class="ma-input" oninput="calcBMI()"></div>
+                        <div class="bmi-field"><label for="bmiTalia" data-i18n="bmi_talia">Talia (cm), nieobowiązkowo</label><input type="text" inputmode="decimal" autocomplete="off" id="bmiTalia" placeholder="80" class="ma-input" oninput="calcBMI()"></div>
                     </div>
+                    <div class="bmi-inputs" data-bmi="i" hidden>
+                        <div class="bmi-field"><label for="bmiFt" data-i18n="bmi_height_i">Wzrost (ft, in)</label><div class="bmi-stopy"><input type="text" inputmode="numeric" autocomplete="off" id="bmiFt" placeholder="5" class="ma-input" oninput="calcBMI()"><input type="text" inputmode="decimal" autocomplete="off" id="bmiIn" aria-label="in" placeholder="9" class="ma-input" oninput="calcBMI()"></div></div>
+                        <div class="bmi-field"><label for="bmiLb" data-i18n="bmi_weight_i">Waga (lb)</label><input type="text" inputmode="decimal" autocomplete="off" id="bmiLb" placeholder="154" class="ma-input" oninput="calcBMI()"></div>
+                        <div class="bmi-field"><label for="bmiTaliaIn" data-i18n="bmi_talia_i">Talia (in), nieobowiązkowo</label><input type="text" inputmode="decimal" autocomplete="off" id="bmiTaliaIn" placeholder="31" class="ma-input" oninput="calcBMI()"></div>
+                    </div>
+                    <div class="bmi-result" id="bmiResult" aria-live="polite"></div>
+                    <div class="bmi-skala" aria-hidden="true">
+                        <div class="bmi-znacznik" id="bmiZnacznik" hidden></div>
+                        <div class="bmi-pasek"><div style="flex:3.5;background:#3b82f6"></div><div style="flex:6.5;background:#10b981"></div><div style="flex:5;background:#f59e0b"></div><div style="flex:10;background:#ef4444"></div></div>
+                        <div class="bmi-progi" id="bmiProgi"></div>
+                    </div>
+                    <div class="bmi-info" id="bmiInfo"></div>
+                    <label class="pass-check"><input type="checkbox" id="bmiPamietaj" onchange="bmiZapisz()"> <span data-i18n="bmi_pamietaj">Zapamiętaj dane w tej przeglądarce</span></label>
+                    <p class="bmi-uwaga" data-i18n="bmi_uwaga">Dla dorosłych (18+). BMI nie odróżnia mięśni od tłuszczu, więc u sportowców bywa zawyżone; nie stosuje się go w ciąży. To orientacyjny wskaźnik, nie diagnoza.</p>
                 </div>
             </div>
 
@@ -3810,7 +3827,7 @@ var i18n = {
         meme_style: 'Układ', meme_style_classic: 'Klasyczny', meme_style_bar: 'Podpis na pasku', meme_top_ph: 'TEN GÓRNY TEKST...', meme_bottom_ph: 'TEN DOLNY TEKST...', meme_bar_ph: 'Kiedy ktoś mówi, że beagle się nie słucha...',
         meme_random: 'Losuj tekst', meme_copy: 'Kopiuj obraz', meme_copied: 'Skopiowano!', meme_need_img: 'Najpierw wybierz zdjęcie lub szablon!', meme_bad_img: 'Nie udało się otworzyć tego pliku. Wybierz zdjęcie JPG, PNG albo WebP.', meme_copy_fail: 'Nie udało się', meme_own_color: 'Własny kolor',
         meme_font_classic: 'Anton (klasyczna)', meme_font_modern: 'Inter (nowoczesna)', meme_font_fancy: 'Great Vibes (ozdobna)', meme_font_comic: 'Comic Sans',
-        meme_upload_btn: 'Wgraj zdjęcie', bmi_calc: 'Oblicz BMI', conv_temp: 'Temperatura',
+        meme_upload_btn: 'Wgraj zdjęcie', bmi_height_i: 'Wzrost (ft, in)', bmi_weight_i: 'Waga (lb)', bmi_talia: 'Talia (cm), nieobowiązkowo', bmi_talia_i: 'Talia (in), nieobowiązkowo', bmi_ob1: 'Otyłość I stopnia', bmi_ob2: 'Otyłość II stopnia', bmi_ob3: 'Otyłość III stopnia', bmi_zakres: 'Prawidłowa waga przy tym wzroście', bmi_stosunek: 'Talia do wzrostu', bmi_t_ok: 'poniżej połowy wzrostu, w normie', bmi_t_wiecej: 'podwyższone ryzyko dla zdrowia', bmi_t_duzo: 'wysokie ryzyko dla zdrowia', bmi_lekarz: 'Taki wynik warto omówić z lekarzem.', bmi_pamietaj: 'Zapamiętaj dane w tej przeglądarce', bmi_uwaga: 'Dla dorosłych (18+). BMI nie odróżnia mięśni od tłuszczu, więc u sportowców bywa zawyżone; nie stosuje się go w ciąży. To orientacyjny wskaźnik, nie diagnoza.', bmi_sprawdz: 'Sprawdź wpisane liczby', conv_temp: 'Temperatura',
         color_save: 'Zapisz kolor', qr_input_title: 'Wpisz tekst lub link', 
         
         game_reaction: 'Test Refleksu', game_play: 'Graj!', game_color: 'Zgadnij Kolor', game_typing: 'Szybkie Pisanie',
@@ -3909,7 +3926,7 @@ var i18n = {
         meme_style: 'Layout', meme_style_classic: 'Classic', meme_style_bar: 'Caption bar', meme_top_ph: 'TOP TEXT...', meme_bottom_ph: 'BOTTOM TEXT...', meme_bar_ph: 'When someone says beagles don\'t listen...',
         meme_random: 'Random text', meme_copy: 'Copy image', meme_copied: 'Copied!', meme_need_img: 'Pick a photo or a template first!', meme_bad_img: 'This file could not be opened. Choose a JPG, PNG or WebP photo.', meme_copy_fail: 'Copy failed', meme_own_color: 'Custom colour',
         meme_font_classic: 'Anton (classic)', meme_font_modern: 'Inter (modern)', meme_font_fancy: 'Great Vibes (fancy)', meme_font_comic: 'Comic Sans',
-        meme_upload_btn: 'Upload image', bmi_calc: 'Calculate BMI', conv_temp: 'Temperature',
+        meme_upload_btn: 'Upload image', bmi_height_i: 'Height (ft, in)', bmi_weight_i: 'Weight (lb)', bmi_talia: 'Waist (cm), optional', bmi_talia_i: 'Waist (in), optional', bmi_ob1: 'Obesity class I', bmi_ob2: 'Obesity class II', bmi_ob3: 'Obesity class III', bmi_zakres: 'Healthy weight for this height', bmi_stosunek: 'Waist to height', bmi_t_ok: 'below half your height, healthy', bmi_t_wiecej: 'increased health risk', bmi_t_duzo: 'high health risk', bmi_lekarz: 'It is worth discussing this result with a doctor.', bmi_pamietaj: 'Remember my data in this browser', bmi_uwaga: 'For adults (18+). BMI cannot tell muscle from fat, so it can read high for athletes; it does not apply during pregnancy. It is a rough guide, not a diagnosis.', bmi_sprawdz: 'Check the numbers you entered', conv_temp: 'Temperature',
         color_save: 'Save colour', qr_input_title: 'Enter text or a link', 
         
         game_reaction: 'Reaction Test', game_play: 'Play!', game_color: 'Guess the Colour', game_typing: 'Speed Typing',
@@ -4008,7 +4025,7 @@ var i18n = {
         meme_style: 'Layout', meme_style_classic: 'Klassisch', meme_style_bar: 'Text im Balken', meme_top_ph: 'TEXT OBEN...', meme_bottom_ph: 'TEXT UNTEN...', meme_bar_ph: 'Wenn jemand sagt, Beagles hören nicht...',
         meme_random: 'Zufallstext', meme_copy: 'Bild kopieren', meme_copied: 'Kopiert!', meme_need_img: 'Wähle zuerst ein Foto oder eine Vorlage!', meme_bad_img: 'Diese Datei lässt sich nicht öffnen. Wähle ein Foto als JPG, PNG oder WebP.', meme_copy_fail: 'Fehlgeschlagen', meme_own_color: 'Eigene Farbe',
         meme_font_classic: 'Anton (klassisch)', meme_font_modern: 'Inter (modern)', meme_font_fancy: 'Great Vibes (verspielt)', meme_font_comic: 'Comic Sans',
-        meme_upload_btn: 'Bild hochladen', bmi_calc: 'BMI berechnen', conv_temp: 'Temperatur',
+        meme_upload_btn: 'Bild hochladen', bmi_height_i: 'Größe (ft, in)', bmi_weight_i: 'Gewicht (lb)', bmi_talia: 'Taille (cm), optional', bmi_talia_i: 'Taille (in), optional', bmi_ob1: 'Adipositas Grad I', bmi_ob2: 'Adipositas Grad II', bmi_ob3: 'Adipositas Grad III', bmi_zakres: 'Normalgewicht bei dieser Größe', bmi_stosunek: 'Taille zu Größe', bmi_t_ok: 'unter der halben Körpergröße, im Normalbereich', bmi_t_wiecej: 'erhöhtes Gesundheitsrisiko', bmi_t_duzo: 'hohes Gesundheitsrisiko', bmi_lekarz: 'Dieses Ergebnis sollte man ärztlich besprechen.', bmi_pamietaj: 'Daten in diesem Browser merken', bmi_uwaga: 'Für Erwachsene (ab 18). Der BMI unterscheidet nicht zwischen Muskeln und Fett und fällt bei Sportlern oft zu hoch aus; in der Schwangerschaft gilt er nicht. Er ist ein Richtwert, keine Diagnose.', bmi_sprawdz: 'Bitte Eingaben prüfen', conv_temp: 'Temperatur',
         color_save: 'Farbe speichern', qr_input_title: 'Text oder Link eingeben', 
         
         game_reaction: 'Reaktionstest', game_play: 'Spielen!', game_color: 'Farbe raten', game_typing: 'Schnellschreiben',
@@ -4141,7 +4158,7 @@ function switchLang(lang) {
     // zamiast przerysowywać wszystkie karty — przerysowanie zgubiłoby stan
     // zwijania sekcji i filtrów.
     var plakietki = { 'badge-new': t.badge_new, 'badge-popular': t.badge_popular, 'badge-beta': t.badge_beta, 'badge-test': t.badge_test };
-    noteJezyk();
+    noteJezyk(); calcBMI();
     if (typeof pokazRekordy === 'function') pokazRekordy();
     var memGora = document.getElementById('memeTop');
     if (memGora && typeof memeStyl !== 'undefined' && memeStyl === 'bar' && t.meme_bar_ph) memGora.placeholder = t.meme_bar_ph;
@@ -5443,23 +5460,104 @@ function copyPass() { if (passHaslo) maSkopiuj(passHaslo, document.getElementByI
 
 /* --- BMI --- */
 
-function calcBMI() {
-    var wzrost = parseFloat(document.getElementById('bmiHeight').value);
-    var waga = parseFloat(document.getElementById('bmiWeight').value);
-    var pole = document.getElementById('bmiResult');
-    if (!wzrost || !waga || wzrost < 50 || waga < 10) {
-        pole.innerHTML = '<span style="color:var(--text-muted);">' +
-            T('bmi_fill', 'Podaj wzrost i wagę') + '</span>';
-        return;
+var BMI_KLUCZ = 'beagle-bmi';
+var bmiJ = 'm', bmiGotowe = false; // przed odczytem zapisanych danych nic nie zapisujemy ani nie kasujemy
+// Progi WHO dla dorosłych: [górna granica, klucz, zapas, kolor]
+var BMI_PROGI = [
+    [18.5, 'bmi_under', 'Niedowaga', '#60a5fa'], [25, 'bmi_norm', 'Norma', '#10b981'], [30, 'bmi_over', 'Nadwaga', '#f59e0b'],
+    [35, 'bmi_ob1', 'Otyłość I stopnia', '#f87171'], [40, 'bmi_ob2', 'Otyłość II stopnia', '#f87171'], [Infinity, 'bmi_ob3', 'Otyłość III stopnia', '#f87171']
+];
+
+function bmiPole(id) { return convCzytaj(document.getElementById(id).value); }
+function bmiTekst(w, po) { return w.toLocaleString(currentLang, { minimumFractionDigits: po, maximumFractionDigits: po }); }
+
+// Dane zawsze w cm i kg, niezależnie od wybranych jednostek
+function bmiDane() {
+    if (bmiJ === 'i') {
+        var ft = bmiPole('bmiFt'), cale = bmiPole('bmiIn');
+        return { cm: isNaN(ft) ? NaN : (ft * 12 + (cale || 0)) * 2.54, kg: bmiPole('bmiLb') * 0.45359237, talia: bmiPole('bmiTaliaIn') * 2.54 };
     }
-    var bmi = waga / Math.pow(wzrost / 100, 2);
-    var kategoria, kolor;
-    if (bmi < 18.5) { kategoria = T('bmi_under', 'Niedowaga'); kolor = '#3b82f6'; }
-    else if (bmi < 25) { kategoria = T('bmi_norm', 'Norma'); kolor = '#10b981'; }
-    else if (bmi < 30) { kategoria = T('bmi_over', 'Nadwaga'); kolor = '#f59e0b'; }
-    else { kategoria = T('bmi_obese', 'Otyłość'); kolor = '#ef4444'; }
-    pole.innerHTML = '<div style="font-size:2.4rem;font-weight:800;color:' + kolor + ';">' +
-        bmi.toFixed(1) + '</div><div style="font-weight:600;color:' + kolor + ';">' + kategoria + '</div>';
+    var cm = bmiPole('bmiHeight');
+    return { cm: cm > 0 && cm < 3 ? cm * 100 : cm, kg: bmiPole('bmiWeight'), talia: bmiPole('bmiTalia') }; // 1,75 to metry
+}
+
+function bmiWpisz(d) {
+    function ust(id, w, po) { document.getElementById(id).value = w > 0 ? convZnak(String(+w.toFixed(po))) : ''; }
+    if (bmiJ === 'i') {
+        var cale = d.cm > 0 ? Math.round(d.cm / 2.54 * 2) / 2 : 0;
+        ust('bmiFt', Math.floor(cale / 12), 0);
+        document.getElementById('bmiIn').value = cale ? convZnak(String(cale % 12)) : '';
+        ust('bmiLb', d.kg / 0.45359237, 1); ust('bmiTaliaIn', d.talia / 2.54, 1);
+    } else { ust('bmiHeight', d.cm, 0); ust('bmiWeight', d.kg, 1); ust('bmiTalia', d.talia, 0); }
+}
+
+function bmiJednostki(j, bezPrzeliczania) {
+    var d = bmiDane(), zmiana = j !== bmiJ;
+    bmiJ = j;
+    document.querySelectorAll('#bmiJedn .conv-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.j === j); });
+    document.querySelectorAll('#miniapp-bmi [data-bmi]').forEach(function (g) { g.hidden = g.dataset.bmi !== j; });
+    if (zmiana && !bezPrzeliczania) bmiWpisz(d);
+    calcBMI();
+}
+
+function calcBMI() {
+    var pole = document.getElementById('bmiResult'), info = document.getElementById('bmiInfo'), zn = document.getElementById('bmiZnacznik');
+    if (!pole || typeof BMI_PROGI === 'undefined' || !BMI_PROGI) return; // zmiana języka przed startem mini apek
+    document.getElementById('bmiProgi').innerHTML = [18.5, 25, 30].map(function (p) {
+        return '<span style="left:' + (p - 15) / 25 * 100 + '%">' + bmiTekst(p, p % 1 ? 1 : 0) + '</span>';
+    }).join('');
+    info.textContent = '';
+    zn.hidden = true;
+    bmiZapisz();
+    var d = bmiDane(), jestWzrost = d.cm >= 120 && d.cm <= 250;
+    function wiersz(naglowek, tresc) {
+        var w = document.createElement('div'), b = document.createElement('strong');
+        b.textContent = tresc;
+        w.append(naglowek, b);
+        info.appendChild(w);
+    }
+    if (!jestWzrost || !(d.kg >= 25 && d.kg <= 400)) {
+        var pisze = d.cm > 250 || d.kg > 400;
+        pole.textContent = pisze ? T('bmi_sprawdz', 'Sprawdź wpisane liczby') : T('bmi_fill', 'Podaj wzrost i wagę');
+    } else {
+        // kategoria z tej samej zaokrąglonej liczby, którą widać — „25,0” nie może być raz normą, raz nadwagą
+        var bmi = Math.round(d.kg / Math.pow(d.cm / 100, 2) * 10) / 10;
+        var p = BMI_PROGI.find(function (x) { return bmi < x[0]; });
+        pole.innerHTML = '<div class="bmi-liczba" style="color:' + p[3] + '">' + bmiTekst(bmi, 1) + '</div><div class="bmi-kat" style="color:' + p[3] + '">' + T(p[1], p[2]) + '</div>';
+        zn.hidden = false;
+        zn.style.left = Math.min(100, Math.max(0, (bmi - 15) / 25 * 100)) + '%';
+        if (bmi < 18.5 || bmi >= 30) pole.insertAdjacentHTML('beforeend', '<div style="font-size:0.85rem;">' + T('bmi_lekarz', 'Taki wynik warto omówić z lekarzem.') + '</div>');
+    }
+    if (jestWzrost) {
+        var m2 = Math.pow(d.cm / 100, 2), j = bmiJ === 'i' ? [0.45359237, 'lb'] : [1, 'kg'];
+        wiersz(T('bmi_zakres', 'Prawidłowa waga przy tym wzroście'), bmiTekst(Math.ceil(18.5 * m2 / j[0]), 0) + '–' + bmiTekst(Math.floor(24.9 * m2 / j[0]), 0) + ' ' + j[1]);
+        if (d.talia >= 40 && d.talia <= 250) {
+            var st = Math.round(d.talia / d.cm * 100) / 100;
+            wiersz(T('bmi_stosunek', 'Talia do wzrostu'), bmiTekst(st, 2) + (st < 0.4 ? '' : ' — ' + (st < 0.5 ? T('bmi_t_ok', 'poniżej połowy wzrostu, w normie') : st < 0.6 ? T('bmi_t_wiecej', 'podwyższone ryzyko dla zdrowia') : T('bmi_t_duzo', 'wysokie ryzyko dla zdrowia'))));
+        }
+    }
+}
+
+// Dane o zdrowiu zapisujemy tylko na wyraźne życzenie; odznaczenie od razu je kasuje
+function bmiZapisz() {
+    if (!bmiGotowe) return;
+    try {
+        if (!document.getElementById('bmiPamietaj').checked) return localStorage.removeItem(BMI_KLUCZ);
+        var d = bmiDane();
+        localStorage.setItem(BMI_KLUCZ, JSON.stringify({ j: bmiJ, cm: d.cm || 0, kg: d.kg || 0, talia: d.talia || 0 }));
+    } catch (e) {}
+}
+
+function bmiStart() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(BMI_KLUCZ)); } catch (e) {}
+    if (d) {
+        document.getElementById('bmiPamietaj').checked = true;
+        bmiJ = d.j === 'i' ? 'i' : 'm';
+        bmiWpisz(d);
+    }
+    bmiGotowe = true;
+    bmiJednostki(bmiJ, true);
 }
 
 /* --- KONWERTER --- */
@@ -6531,6 +6629,7 @@ function qrUdostepnij() {
             } catch (e) {}
         }
         if (document.getElementById('noteArea')) noteStart();
+        if (document.getElementById('bmiResult')) bmiStart();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gotowe);
     else gotowe();
