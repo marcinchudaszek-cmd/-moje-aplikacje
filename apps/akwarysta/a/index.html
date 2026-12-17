@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Akwarysta — kod akwarium</title>
+<link rel="icon" type="image/png" href="../icon.png">
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; font: 17px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f8fafc; color: #0f172a; }
+  main { max-width: 24rem; padding: 1.5rem; text-align: center; }
+  img { width: 88px; height: 88px; border-radius: 20px; }
+  h1 { font-size: 1.4rem; margin: .8rem 0 .4rem; }
+  a { display: block; margin-top: .75rem; padding: .85rem 1rem; border-radius: 14px; text-decoration: none; font-weight: 600; background: #e2e8f0; color: #0f172a; }
+  a.main { background: #0e7490; color: #fff; }
+  p { color: #475569; }
+  [hidden] { display: none; }
+  @media (prefers-color-scheme: dark) { body { background: #0b1220; color: #f1f5f9; } p { color: #94a3b8; } a { background: #1e293b; color: #f1f5f9; } }
+</style>
+</head>
+<body>
+<main>
+  <img src="../icon.png" alt="">
+  <h1>To kod akwarium z aplikacji Akwarysta</h1>
+  <p id="info">Otwórz go na telefonie z Androidem, na którym masz aplikację.</p>
+  <a id="open" class="main" hidden>Otwórz w aplikacji</a>
+  <a href="https://beagleapps.pl/">Pobierz Akwarystę</a>
+</main>
+<script>
+  // Numer akwarium jest po „#” i nie opuszcza telefonu. Przycisk działa, gdy Android nie otworzył aplikacji sam.
+  var id = location.hash.slice(1);
+  if (/Android/i.test(navigator.userAgent) && /^[A-Za-z0-9_-]{1,64}$/.test(id)) {
+    var a = document.getElementById("open");
+    a.href = "intent://tank/" + id + "#Intent;scheme=akwarysta;package=com.beagleappsstudio.akwarysta;end";
+    a.hidden = false;
+    document.getElementById("info").textContent = "Jeśli aplikacja nie otworzyła się sama, dotknij przycisku.";
+  }
+</script>
+</body>
+</html>
