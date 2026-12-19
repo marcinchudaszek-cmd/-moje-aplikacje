@@ -7,7 +7,8 @@
       "namespace": "android_app",
       "package_name": "com.beagleappsstudio.akwarysta",
       "sha256_cert_fingerprints": [
-        "31:F8:72:66:10:1D:D0:7F:BF:2A:9D:14:FA:2E:27:CC:ED:30:13:E9:B6:FC:DF:81:40:3F:3F:BD:CC:45:49:4C"
+        "31:F8:72:66:10:1D:D0:7F:BF:2A:9D:14:FA:2E:27:CC:ED:30:13:E9:B6:FC:DF:81:40:3F:3F:BD:CC:45:49:4C",
+        "A8:0D:E2:72:35:D4:AC:C8:D7:FD:40:28:67:62:05:1F:66:E2:B2:89:FE:50:D0:45:BB:87:31:41:2F:75:BB:3A"
       ]
     }
   }
