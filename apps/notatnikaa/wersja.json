@@ -1,0 +1,7 @@
+{
+  "wersja": "1.3.0",
+  "zmiany": [
+    "Pasek o nowej wersji: aplikacja raz dziennie sprawdza na beagleapps.pl, czy jest nowsza. Wpisy nie są nigdzie wysyłane, a sprawdzanie wyłączysz w Ustawieniach",
+    "Okienko „Co nowego” po każdej aktualizacji"
+  ]
+}
